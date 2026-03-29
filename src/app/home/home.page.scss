@@ -1,0 +1,428 @@
+/* ============================================================
+   HOME PAGE — City View Layout
+   UI: ALWAYS DARK. Only sky background changes day/night.
+   ============================================================ */
+@reference "tailwindcss";
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.game-shell {
+  @apply relative w-full min-h-screen overflow-hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #f1f5f9;
+}
+
+/* ---- Sky (ONLY this changes day/night) ---- */
+.sky-bg {
+  @apply fixed inset-0;
+  z-index: 0;
+  transition: background 2.5s ease;
+}
+
+/* ---- Stars ---- */
+.stars-field {
+  @apply fixed inset-0 pointer-events-none;
+  z-index: 1;
+}
+
+.star {
+  @apply absolute rounded-full;
+  width: 3px;
+  height: 3px;
+  background: white;
+  opacity: 0;
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.1; transform: scale(0.5); }
+  50% { opacity: 0.9; transform: scale(1.2); }
+}
+
+/* ============================================================
+   HEADER — ALWAYS DARK
+   ============================================================ */
+.game-header {
+  @apply sticky top-0 flex items-center justify-between gap-3 px-5 py-2.5;
+  z-index: 50;
+  background: rgba(10, 14, 26, 0.85);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.header-left {
+  @apply flex items-center gap-3;
+}
+
+.logo-box {
+  @apply flex items-center gap-2;
+}
+
+.logo-cube-spin {
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, #6366f1, #a78bfa);
+  border-radius: 5px;
+  transform: rotate(45deg);
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.4);
+  animation: logoSpin 8s linear infinite;
+}
+
+@keyframes logoSpin {
+  0% { transform: rotate(45deg) scale(1); }
+  25% { transform: rotate(135deg) scale(1.08); }
+  50% { transform: rotate(225deg) scale(1); }
+  75% { transform: rotate(315deg) scale(1.08); }
+  100% { transform: rotate(405deg) scale(1); }
+}
+
+.logo-title {
+  @apply text-base font-extrabold tracking-tight;
+  background: linear-gradient(135deg, #f1f5f9, #a78bfa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.version-tag {
+  font-family: 'JetBrains Mono', monospace;
+  @apply font-semibold px-2 py-0.5 rounded-full;
+  font-size: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #64748b;
+}
+
+.header-center {
+  @apply flex items-center gap-3 flex-wrap justify-center;
+}
+
+.time-pill {
+  @apply flex items-center gap-2 px-3 rounded-full text-sm font-medium;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+
+.stats-row {
+  @apply flex gap-1.5 flex-wrap;
+}
+
+.stat-pill {
+  @apply flex items-center gap-1 px-2.5 rounded-full cursor-default;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-1px);
+  }
+}
+
+.stat-label {
+  @apply font-medium uppercase tracking-wider;
+  font-size: 9px;
+  color: #64748b;
+}
+
+.stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  @apply text-xs font-semibold;
+  color: #a78bfa;
+}
+
+.header-right {
+  @apply flex items-center gap-2;
+}
+
+.speed-btn {
+  @apply flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium cursor-pointer;
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #f1f5f9;
+  }
+}
+
+.add-room-btn {
+  @apply flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer border-0;
+  background: linear-gradient(135deg, #6366f1, #818cf8);
+  color: white;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+
+  &:hover {
+    transform: translateY(-1px) scale(1.02);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  &.secondary {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: none;
+    color: #e2e8f0;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: none;
+    }
+  }
+}
+
+.btn-plus {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* ============================================================
+   MAIN LAYOUT
+   ============================================================ */
+.game-main {
+  @apply relative grid;
+  z-index: 10;
+  height: calc(100vh - 52px);
+  grid-template-columns: 250px 1fr;
+  transition: grid-template-columns 0.3s ease;
+
+  &.panel-open {
+    grid-template-columns: 250px 1fr 300px;
+  }
+}
+
+/* ---- Event Log — ALWAYS DARK ---- */
+.event-log {
+  @apply flex flex-col p-3 overflow-hidden;
+  background: rgba(10, 14, 26, 0.6);
+  backdrop-filter: blur(10px);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.event-log-header {
+  @apply flex items-center justify-between pb-2 mb-2;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+
+  h2 {
+    @apply text-xs font-semibold;
+    color: #94a3b8;
+  }
+}
+
+.clear-log-btn {
+  @apply flex items-center justify-center rounded-md cursor-pointer border-0;
+  width: 20px;
+  height: 20px;
+  font-size: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #64748b;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: #f43f5e;
+    color: white;
+  }
+}
+
+.event-log-scroll {
+  @apply flex-1 overflow-y-auto flex flex-col gap-1;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.08) transparent;
+}
+
+.event-item {
+  @apply flex gap-2 px-2 py-1.5 rounded-md leading-relaxed;
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border-left: 2px solid rgba(255, 255, 255, 0.08);
+  animation: eventSlide 0.3s ease-out;
+
+  &.event-system { border-left-color: #38bdf8; }
+  &.event-social { border-left-color: #2dd4bf; }
+  &.event-move { border-left-color: #a78bfa; }
+  &.event-mood { border-left-color: #f59e0b; }
+  &.event-alert { border-left-color: #f43f5e; }
+}
+
+@keyframes eventSlide {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.event-time {
+  font-family: 'JetBrains Mono', monospace;
+  @apply whitespace-nowrap;
+  font-size: 9px;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.event-msg {
+  color: #94a3b8;
+}
+
+/* ---- NPC Panel — ALWAYS DARK ---- */
+.npc-panel {
+  @apply p-4 overflow-y-auto;
+  background: rgba(10, 14, 26, 0.6);
+  backdrop-filter: blur(12px);
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  animation: panelSlideIn 0.3s ease-out;
+}
+
+@keyframes panelSlideIn {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.panel-header {
+  @apply flex items-center justify-between pb-3 mb-4;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+
+  h2 { @apply text-sm font-bold; }
+}
+
+.close-panel-btn {
+  @apply flex items-center justify-center rounded-lg text-xs cursor-pointer;
+  width: 24px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #64748b;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: #f43f5e;
+    border-color: #f43f5e;
+    color: white;
+  }
+}
+
+.panel-avatar-box {
+  @apply mx-auto mb-4 flex items-center justify-center rounded-2xl;
+  width: 64px;
+  height: 64px;
+  font-size: 2.5rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.panel-stats {
+  @apply flex flex-col gap-1.5;
+}
+
+.panel-row {
+  @apply flex items-center gap-2 px-2.5 py-1.5 rounded-lg;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.panel-label {
+  @apply text-xs font-medium;
+  color: #64748b;
+  min-width: 60px;
+  font-size: 11px;
+}
+
+.panel-value {
+  @apply text-xs font-medium flex-1;
+  font-size: 11px;
+}
+
+.panel-value-num {
+  font-family: 'JetBrains Mono', monospace;
+  @apply text-xs font-semibold;
+  min-width: 32px;
+  text-align: right;
+  font-size: 11px;
+}
+
+.panel-bar-track {
+  @apply flex-1 rounded-full overflow-hidden;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.panel-bar-fill {
+  @apply h-full rounded-full;
+  transition: width 0.5s ease-out;
+
+  &.happiness-fill { background: #2dd4bf; }
+  &.energy-fill { background: #f59e0b; }
+  &.social-fill { background: #a78bfa; }
+}
+
+.panel-actions {
+  @apply flex gap-2 mt-4;
+}
+
+.action-btn {
+  @apply flex-1 rounded-xl text-xs font-medium cursor-pointer;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+  transition: all 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: #6366f1;
+    border-color: #6366f1;
+    color: white;
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1100px) {
+  .game-main {
+    grid-template-columns: 1fr !important;
+  }
+
+  .event-log { display: none; }
+
+  .npc-panel {
+    @apply fixed right-0;
+    top: 52px;
+    width: 300px;
+    z-index: 200;
+    height: calc(100vh - 52px);
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.4);
+  }
+}
+
+@media (max-width: 640px) {
+  .game-header {
+    @apply flex-wrap gap-2 px-3 py-2;
+  }
+  .header-center { @apply w-full; order: 3; }
+  .stat-label { display: none; }
+  .npc-panel { @apply w-full; }
+}

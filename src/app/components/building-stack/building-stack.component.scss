@@ -1,0 +1,69 @@
+@reference "tailwindcss";
+
+:host {
+  display: block;
+  flex-shrink: 0;
+}
+
+.building-wrapper {
+  @apply flex flex-col items-center;
+  min-width: 320px;
+  max-width: 420px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &.is-active {
+    .building-label.active-label {
+      border-color: #6366f1;
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.3);
+    }
+  }
+}
+
+/* Building Name */
+.building-label {
+  @apply flex items-center gap-2 px-4 py-1.5 rounded-full mb-3;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.2s ease;
+}
+
+.building-name {
+  @apply text-sm font-bold;
+  color: #f1f5f9;
+}
+
+.building-floors {
+  font-family: 'JetBrains Mono', monospace;
+  @apply text-xs;
+  color: #94a3b8;
+}
+
+/* Room Stack */
+.room-stack {
+  @apply flex flex-col-reverse gap-1 w-full;
+}
+
+/* Ground */
+.building-ground {
+  @apply w-full mt-1;
+}
+
+.ground-shadow {
+  @apply mx-auto;
+  width: 85%;
+  height: 12px;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.35) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.ground-base {
+  @apply w-full;
+  height: 3px;
+  background: linear-gradient(90deg, transparent 5%, rgba(255, 255, 255, 0.1) 50%, transparent 95%);
+}

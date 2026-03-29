@@ -1,0 +1,166 @@
+<!-- Cube Room — Visual Room Scene -->
+<div
+  class="cube-container"
+  [class.is-night]="isNight"
+  [class.is-selected]="isSelected"
+  [class.has-visitors]="room.visitors.length > 0"
+  [class.interaction-glow]="showInteraction"
+  (click)="onCubeClick()">
+
+  <!-- Interaction Emoji Burst -->
+  @if (showInteraction && interactionEmoji) {
+    <span class="interaction-burst">{{ interactionEmoji }}</span>
+  }
+
+  <!-- Floor Number Tag -->
+  <div class="floor-tag">
+    <span class="floor-tag-num">{{ room.floor }}F</span>
+  </div>
+
+  <!-- Visitor Badge -->
+  @if (room.visitors.length > 0) {
+    <div class="visitor-badge">
+      👋 {{ room.visitors.length }}
+    </div>
+  }
+
+  <!-- LED Strip (top edge) -->
+  <div class="led-strip">
+    <div class="led" [ngClass]="ledHappiness"></div>
+    <div class="led" [ngClass]="ledEnergy"></div>
+    <div class="led" [ngClass]="ledSocial"></div>
+    <div class="led" [ngClass]="ledState"></div>
+  </div>
+
+  <!-- ROOM SCENE -->
+  <div class="room-scene">
+    <!-- Room Background (walls + floor) -->
+    <div class="room-wall">
+      <!-- Window -->
+      <div class="room-window">
+        <div class="window-frame">
+          <div class="window-pane" [class.night-pane]="isNight">
+            @if (isNight) {
+              <div class="window-star"></div>
+              <div class="window-star s2"></div>
+              <div class="window-moon"></div>
+            } @else {
+              <div class="window-cloud"></div>
+              <div class="window-sun"></div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Room Light (ceiling) -->
+      <div class="room-ceiling-light" [class.light-on]="isNight || room.npc.state === 'working'">
+        <div class="light-fixture"></div>
+        <div class="light-glow" [style.background]="'radial-gradient(ellipse, ' + room.lightColor + '22, transparent 70%)'"></div>
+      </div>
+    </div>
+
+    <div class="room-floor"></div>
+
+    <!-- FURNITURE based on state -->
+    <!-- Bed (always present) -->
+    <div class="furniture bed" [class.in-use]="room.npc.state === 'resting' && !isNpcAway">
+      <div class="bed-frame"></div>
+      <div class="bed-pillow"></div>
+      <div class="bed-blanket"></div>
+    </div>
+
+    <!-- Desk (always present) -->
+    <div class="furniture desk" [class.in-use]="room.npc.state === 'working' && !isNpcAway">
+      <div class="desk-top"></div>
+      <div class="desk-leg leg-l"></div>
+      <div class="desk-leg leg-r"></div>
+      <div class="desk-monitor">
+        <div class="monitor-screen" [class.screen-on]="room.npc.state === 'working' && !isNpcAway"></div>
+      </div>
+      <div class="desk-chair">
+        <div class="chair-back"></div>
+        <div class="chair-seat"></div>
+        <div class="chair-leg"></div>
+      </div>
+    </div>
+
+    <!-- NPC CHARACTER -->
+    @if (!isNpcAway) {
+      <div class="npc-character"
+           [class.state-resting]="room.npc.state === 'resting'"
+           [class.state-working]="room.npc.state === 'working'"
+           [class.state-socializing]="room.npc.state === 'socializing'"
+           [class.state-moving]="room.npc.state === 'moving'">
+        <!-- Head -->
+        <div class="char-head">
+          <div class="char-face">{{ room.npc.emoji }}</div>
+        </div>
+        <!-- Body -->
+        <div class="char-body" [style.background]="room.lightColor"></div>
+        <!-- Arms -->
+        <div class="char-arm arm-l"></div>
+        <div class="char-arm arm-r"></div>
+        <!-- Legs -->
+        <div class="char-leg leg-l"></div>
+        <div class="char-leg leg-r"></div>
+
+        <!-- State bubble -->
+        <div class="char-bubble">
+          @switch (room.npc.state) {
+            @case ('resting') { 💤 }
+            @case ('working') { 💻 }
+            @case ('socializing') { 💬 }
+            @case ('moving') { 🚶 }
+          }
+        </div>
+      </div>
+    } @else {
+      <!-- Empty room indicator when NPC is away -->
+      <div class="npc-away-indicator">
+        <span class="away-ghost">{{ room.npc.emoji }}</span>
+        <span class="away-label">Visitando {{ room.npc.currentFloor }}F</span>
+      </div>
+    }
+
+    <!-- VISITOR NPCs -->
+    @for (visitor of room.visitors; track visitor.id; let i = $index) {
+      <div class="visitor-character" [style.right]="(20 + i * 40) + 'px'">
+        <div class="char-head visitor-head">
+          <div class="char-face">{{ visitor.emoji }}</div>
+        </div>
+        <div class="char-body visitor-body"></div>
+        <div class="char-leg leg-l"></div>
+        <div class="char-leg leg-r"></div>
+        <div class="visitor-name-tag">{{ visitor.name }}</div>
+      </div>
+    }
+  </div>
+
+  <!-- INFO BAR (bottom of cube) -->
+  <div class="room-info-bar">
+    <div class="info-name">
+      <span class="info-avatar">{{ room.npc.emoji }}</span>
+      <span class="info-npc-name">{{ room.npc.name }}</span>
+      <span class="info-state-dot" [ngClass]="stateDotClass"></span>
+      <span class="info-state-label">{{ stateLabel }}</span>
+    </div>
+    <div class="info-stats">
+      <div class="info-micro" title="Felicidade">
+        <span class="micro-icon">😊</span>
+        <div class="micro-bar"><div class="micro-fill happiness" [style.width]="happinessBarWidth"></div></div>
+      </div>
+      <div class="info-micro" title="Energia">
+        <span class="micro-icon">⚡</span>
+        <div class="micro-bar"><div class="micro-fill energy" [style.width]="energyBarWidth"></div></div>
+      </div>
+      <div class="info-micro" title="Social">
+        <span class="micro-icon">💜</span>
+        <div class="micro-bar"><div class="micro-fill social" [style.width]="socialBarWidth"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.5D Depth -->
+  <div class="cube-depth-bottom"></div>
+  <div class="cube-depth-left"></div>
+</div>

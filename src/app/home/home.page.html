@@ -1,0 +1,168 @@
+<!-- ============================================================
+     CUBE WORLD — City View
+     ============================================================ -->
+<div class="game-shell" [class.phase-night]="isNight" [class.phase-dawn]="phase === 'dawn'" [class.phase-dusk]="phase === 'dusk'">
+
+  <!-- Dynamic Sky (ONLY thing that changes day/night) -->
+  <div class="sky-bg" [style.background]="skyGradient"></div>
+
+  <!-- Stars (Night only) -->
+  @if (isNight) {
+    <div class="stars-field">
+      @for (star of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]; track star) {
+        <div class="star" [style.left]="(star * 3.8 + 2) + '%'" [style.top]="(star * 2.6 + 1) + '%'" [style.animation-delay]="(star * 0.25) + 's'"></div>
+      }
+    </div>
+  }
+
+  <!-- ========== HEADER (always dark) ========== -->
+  <header class="game-header">
+    <div class="header-left">
+      <div class="logo-box">
+        <div class="logo-cube-spin"></div>
+        <h1 class="logo-title">Cube World</h1>
+      </div>
+      <span class="version-tag">v1.0</span>
+    </div>
+
+    <div class="header-center">
+      <!-- Time -->
+      <div class="time-pill">
+        <span>{{ isNight ? '🌙' : '☀️' }}</span>
+        <span>{{ displayTime }}</span>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-pill">
+          <span>🏙️</span>
+          <span class="stat-label">Prédios</span>
+          <span class="stat-value">{{ totalBuildings }}</span>
+        </div>
+        <div class="stat-pill">
+          <span>🏢</span>
+          <span class="stat-label">Andares</span>
+          <span class="stat-value">{{ totalFloors }}</span>
+        </div>
+        <div class="stat-pill">
+          <span>👥</span>
+          <span class="stat-label">NPCs</span>
+          <span class="stat-value">{{ npcCount }}</span>
+        </div>
+        <div class="stat-pill">
+          <span>✨</span>
+          <span class="stat-label">Felicidade</span>
+          <span class="stat-value">{{ avgHappiness }}%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button class="speed-btn" (click)="cycleSpeed()">▶ {{ speedLabel }}</button>
+
+      @if (activeBuilding) {
+        <button class="add-room-btn secondary" (click)="addRoom()" title="Adicionar andar ao {{ activeBuilding.name }}">
+          <span class="btn-plus">+</span>
+          <span>Andar</span>
+        </button>
+      }
+
+      <button class="add-room-btn" (click)="addBuilding()" title="Criar novo prédio">
+        <span class="btn-plus">🏗️</span>
+        <span>Novo Prédio</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========== MAIN ========== -->
+  <main class="game-main" [class.panel-open]="showNpcPanel">
+
+    <!-- Event Log (always dark) -->
+    <aside class="event-log">
+      <div class="event-log-header">
+        <h2>📡 Log de Eventos</h2>
+        <button class="clear-log-btn" (click)="clearEvents()">✕</button>
+      </div>
+      <div class="event-log-scroll">
+        @for (event of events; track trackEvent($index, event)) {
+          <div class="event-item" [ngClass]="'event-' + event.type">
+            <span class="event-time">{{ event.time }}</span>
+            <span class="event-msg">{{ event.message }}</span>
+          </div>
+        }
+      </div>
+    </aside>
+
+    <!-- City Viewport -->
+    <app-city-viewport
+      [buildings]="buildings"
+      [isNight]="isNight"
+      [phase]="phase"
+      [activeBuildingId]="activeBuildingId"
+      [selectedNpcId]="selectedNpc?.id ?? null"
+      (cubeClicked)="onCubeClicked($event)"
+      (buildingSelected)="onBuildingSelected($event)">
+    </app-city-viewport>
+
+    <!-- NPC Panel (always dark) -->
+    @if (showNpcPanel && selectedNpc) {
+      <aside class="npc-panel">
+        <div class="panel-header">
+          <h2>{{ selectedNpc.name }}</h2>
+          <button class="close-panel-btn" (click)="closePanel()">✕</button>
+        </div>
+
+        <div class="panel-avatar-box">
+          <span>{{ selectedNpc.emoji }}</span>
+        </div>
+
+        <div class="panel-stats">
+          <div class="panel-row">
+            <span class="panel-label">Estado</span>
+            <span class="panel-value">
+              @switch (selectedNpc.state) {
+                @case ('resting') { 😴 Descansando }
+                @case ('working') { 💼 Trabalhando }
+                @case ('socializing') { 💬 Socializando }
+                @case ('moving') { 🚶 Em Movimento }
+              }
+            </span>
+          </div>
+          <div class="panel-row">
+            <span class="panel-label">Felicidade</span>
+            <div class="panel-bar-track"><div class="panel-bar-fill happiness-fill" [style.width.%]="selectedNpc.happiness"></div></div>
+            <span class="panel-value-num">{{ selectedNpc.happiness | number:'1.0-0' }}%</span>
+          </div>
+          <div class="panel-row">
+            <span class="panel-label">Energia</span>
+            <div class="panel-bar-track"><div class="panel-bar-fill energy-fill" [style.width.%]="selectedNpc.energy"></div></div>
+            <span class="panel-value-num">{{ selectedNpc.energy | number:'1.0-0' }}%</span>
+          </div>
+          <div class="panel-row">
+            <span class="panel-label">Social</span>
+            <div class="panel-bar-track"><div class="panel-bar-fill social-fill" [style.width.%]="selectedNpc.social"></div></div>
+            <span class="panel-value-num">{{ selectedNpc.social | number:'1.0-0' }}%</span>
+          </div>
+          <div class="panel-row">
+            <span class="panel-label">Andar</span>
+            <span class="panel-value">
+              {{ selectedNpc.currentFloor === selectedNpc.homeFloor
+                ? '🏠 ' + selectedNpc.currentFloor
+                : '📍 ' + selectedNpc.currentFloor + ' (casa: ' + selectedNpc.homeFloor + ')'
+              }}
+            </span>
+          </div>
+          <div class="panel-row">
+            <span class="panel-label">Humor</span>
+            <span class="panel-value">{{ moodInfo.emoji }} {{ moodInfo.label }}</span>
+          </div>
+        </div>
+
+        <div class="panel-actions">
+          <button class="action-btn" (click)="moveNpcUp()" [disabled]="!activeBuilding || selectedNpc.currentFloor >= (activeBuilding?.rooms?.length ?? 0)">⬆ Subir</button>
+          <button class="action-btn" (click)="moveNpcDown()" [disabled]="selectedNpc.currentFloor <= 1">⬇ Descer</button>
+        </div>
+      </aside>
+    }
+  </main>
+</div>

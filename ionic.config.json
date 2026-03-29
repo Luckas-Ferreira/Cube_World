@@ -1,0 +1,7 @@
+{
+  "name": "cube",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

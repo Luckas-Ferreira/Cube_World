@@ -1,0 +1,48 @@
+<!-- City Viewport — Scrollable pannable city with multiple buildings -->
+<div class="city-viewport"
+     #cityCanvas
+     (mousedown)="onMouseDown($event)"
+     (mousemove)="onMouseMove($event)"
+     (mouseup)="onMouseUp()"
+     (mouseleave)="onMouseUp()">
+
+  <!-- City Content (zoomable) -->
+  <div class="city-content" [style.transform]="'scale(' + zoom + ')'" [style.transform-origin]="'center bottom'">
+    
+    <!-- Empty state -->
+    @if (buildings.length === 0) {
+      <div class="empty-city">
+        <div class="empty-icon">🌆</div>
+        <p class="empty-title">Sua cidade está vazia</p>
+        <p class="empty-hint">Crie seu primeiro prédio para começar!</p>
+      </div>
+    }
+
+    <!-- Buildings Row -->
+    <div class="buildings-row">
+      @for (building of buildings; track trackBuilding($index, building)) {
+        <app-building-stack
+          [building]="building"
+          [isNight]="isNight"
+          [phase]="phase"
+          [isActive]="activeBuildingId === building.id"
+          [selectedNpcId]="selectedNpcId"
+          (cubeClicked)="onCubeClicked($event)"
+          (buildingSelected)="onBuildingSelected($event)">
+        </app-building-stack>
+      }
+    </div>
+
+    <!-- City Ground (infinite-ish ground plane) -->
+    <div class="city-ground-plane">
+      <div class="ground-grass"></div>
+    </div>
+  </div>
+
+  <!-- Zoom Controls (fixed overlay) -->
+  <div class="zoom-controls">
+    <button class="zoom-btn" (click)="zoomIn()" title="Zoom in">+</button>
+    <button class="zoom-label" (click)="resetZoom()" title="Reset zoom">{{ zoomPercent }}%</button>
+    <button class="zoom-btn" (click)="zoomOut()" title="Zoom out">−</button>
+  </div>
+</div>

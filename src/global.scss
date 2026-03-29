@@ -1,0 +1,120 @@
+@use "tailwindcss";
+
+/*
+ * Cube World — Global Styles
+ * Ionic Core + Tailwind + Custom Game Theme
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@use "@ionic/angular/css/core.css";
+@use "@ionic/angular/css/normalize.css";
+@use "@ionic/angular/css/structure.css";
+@use "@ionic/angular/css/typography.css";
+@use "@ionic/angular/css/display.css";
+@use "@ionic/angular/css/padding.css";
+@use "@ionic/angular/css/float-elements.css";
+@use "@ionic/angular/css/text-alignment.css";
+@use "@ionic/angular/css/text-transformation.css";
+@use "@ionic/angular/css/flex-utils.css";
+
+/* ---- Google Fonts ---- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* ---- Custom Theme Variables ---- */
+@theme {
+  --color-cube-glass: rgba(255, 255, 255, 0.06);
+  --color-cube-glass-hover: rgba(255, 255, 255, 0.12);
+  --color-cube-border: rgba(255, 255, 255, 0.1);
+  --color-cube-border-hover: rgba(255, 255, 255, 0.2);
+
+  --color-neon-indigo: #6366f1;
+  --color-neon-violet: #a78bfa;
+  --color-neon-teal: #2dd4bf;
+  --color-neon-rose: #f43f5e;
+  --color-neon-amber: #f59e0b;
+  --color-neon-sky: #38bdf8;
+
+  --color-led-green: #22c55e;
+  --color-led-yellow: #eab308;
+  --color-led-red: #ef4444;
+  --color-led-blue: #3b82f6;
+  --color-led-purple: #a855f7;
+  --color-led-off: #334155;
+
+  --color-day-sky-from: #87ceeb;
+  --color-day-sky-to: #e0f2fe;
+  --color-night-sky-from: #0f172a;
+  --color-night-sky-to: #1e1b4b;
+}
+
+/* ---- Base Resets ---- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Hide Ionic's default styling we don't need */
+ion-content {
+  --background: transparent;
+}
+
+ion-toolbar {
+  --background: transparent;
+  --border-width: 0;
+}
+
+/* ---- Scrollbar Styling ---- */
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* ---- Global Animations ---- */
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(30px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes burst {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.3); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.5); }
+  100% { opacity: 0; transform: translate(-50%, -80%) scale(1); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}

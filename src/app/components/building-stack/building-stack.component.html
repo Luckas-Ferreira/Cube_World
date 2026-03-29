@@ -1,0 +1,28 @@
+<!-- Building Stack — One vertical building -->
+<div class="building-wrapper" [class.is-active]="isActive" (click)="onBuildingClick()">
+  
+  <!-- Building Name Label -->
+  <div class="building-label" [class.active-label]="isActive">
+    <span class="building-name">{{ building.name }}</span>
+    <span class="building-floors">{{ building.rooms.length }} andares</span>
+  </div>
+
+  <!-- Room Stack (column-reverse) -->
+  <div class="room-stack">
+    @for (room of building.rooms; track trackRoom($index, room)) {
+      <app-cube-room
+        [room]="room"
+        [isNight]="isNight"
+        [phase]="phase"
+        [isSelected]="selectedNpcId === room.npc.id"
+        (cubeClicked)="onCubeClicked($event)">
+      </app-cube-room>
+    }
+  </div>
+
+  <!-- Ground / Foundation -->
+  <div class="building-ground">
+    <div class="ground-shadow"></div>
+    <div class="ground-base"></div>
+  </div>
+</div>
