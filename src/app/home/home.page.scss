@@ -11,7 +11,7 @@
 }
 
 .game-shell {
-  @apply relative w-full min-h-screen overflow-hidden;
+  @apply relative w-full h-[100dvh] overflow-hidden flex flex-col;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   color: #f1f5f9;
 }
@@ -47,7 +47,7 @@
    HEADER — ALWAYS DARK
    ============================================================ */
 .game-header {
-  @apply sticky top-0 flex items-center justify-between gap-3 px-5 py-2.5;
+  @apply shrink-0 sticky top-0 flex items-center justify-between gap-3 px-5 py-2.5;
   z-index: 50;
   background: rgba(10, 14, 26, 0.85);
   backdrop-filter: blur(24px) saturate(1.5);
@@ -200,9 +200,8 @@
    MAIN LAYOUT
    ============================================================ */
 .game-main {
-  @apply relative grid;
+  @apply relative grid flex-1 min-h-0;
   z-index: 10;
-  height: calc(100vh - 52px);
   grid-template-columns: 250px 1fr;
   transition: grid-template-columns 0.3s ease;
 
@@ -410,20 +409,34 @@
   .event-log { display: none; }
 
   .npc-panel {
-    @apply fixed right-0;
-    top: 52px;
+    @apply absolute right-0 top-0 bottom-0;
     width: 300px;
     z-index: 200;
-    height: calc(100vh - 52px);
     box-shadow: -8px 0 24px rgba(0, 0, 0, 0.4);
   }
 }
 
 @media (max-width: 640px) {
   .game-header {
-    @apply flex-wrap gap-2 px-3 py-2;
+    @apply flex-wrap justify-between gap-2 px-3 py-2;
   }
-  .header-center { @apply w-full; order: 3; }
+  .header-left {
+    .logo-title { display: none; }
+    .version-tag { display: none; }
+  }
+  .header-center { 
+    @apply w-full justify-center order-last mt-1;
+  }
   .stat-label { display: none; }
+  .time-pill span:first-child { display: none; } /* Hide the sun/moon icon to save space */
+  
+  .header-right {
+    .speed-btn { padding: 4px 8px; font-size: 10px; }
+    .add-room-btn { 
+      padding: 6px 10px; 
+      span:last-child { display: none; } /* Just show the icon */
+    }
+  }
+
   .npc-panel { @apply w-full; }
 }
