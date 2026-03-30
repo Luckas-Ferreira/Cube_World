@@ -22,8 +22,8 @@ export class CityViewportComponent implements AfterViewInit, OnDestroy {
   @Output() buildingSelected = new EventEmitter<string>();
 
   zoom = 1;
-  minZoom = 0.4;
-  maxZoom = 1.5;
+  minZoom = 0.25;
+  maxZoom = 2.0;
 
   private isPotentialDrag = false;
   private isDragging = false;
@@ -50,11 +50,10 @@ export class CityViewportComponent implements AfterViewInit, OnDestroy {
   }
 
   onWheel(e: WheelEvent): void {
-    if (e.ctrlKey || e.metaKey) {
-      e.preventDefault();
-      const delta = e.deltaY > 0 ? -0.08 : 0.08;
-      this.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.zoom + delta));
-    }
+    // Allow zoom without modifier keys for easier use
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.06 : 0.06;
+    this.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.zoom + delta));
   }
 
   zoomIn(): void {
@@ -67,6 +66,14 @@ export class CityViewportComponent implements AfterViewInit, OnDestroy {
 
   resetZoom(): void {
     this.zoom = 1;
+  }
+
+  /** Level of detail based on zoom:
+   * 'interior' = zoom >= 0.65 → show full room interiors
+   * 'exterior' = zoom < 0.65 → show building facade with windows
+   */
+  get detailLevel(): 'interior' | 'exterior' {
+    return this.zoom >= 0.65 ? 'interior' : 'exterior';
   }
 
   onMouseDown(e: MouseEvent): void {

@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CubeRoom, Npc, BuildingService } from '../../services/building.service';
+import { CubeRoom, Npc, NpcState, BuildingService } from '../../services/building.service';
 
 @Component({
   selector: 'app-cube-room',
@@ -14,6 +14,7 @@ export class CubeRoomComponent implements OnChanges {
   @Input() isNight = false;
   @Input() phase: 'dawn' | 'day' | 'dusk' | 'night' = 'day';
   @Input() isSelected = false;
+  @Input() detailLevel: 'interior' | 'exterior' = 'interior';
   @Output() cubeClicked = new EventEmitter<Npc>();
 
   interactionEmoji: string | null = null;
@@ -32,13 +33,11 @@ export class CubeRoomComponent implements OnChanges {
   }
 
   get stateLabel(): string {
-    const labels: Record<string, string> = {
-      resting: 'Descansando',
-      working: 'Trabalhando',
-      socializing: 'Socializando',
-      moving: 'Em Movimento',
-    };
-    return labels[this.room.npc.state] || this.room.npc.state;
+    return this.buildingService.getStateLabel(this.room.npc.state);
+  }
+
+  get stateEmoji(): string {
+    return this.buildingService.getStateEmoji(this.room.npc.state);
   }
 
   get stateDotClass(): string {
@@ -55,6 +54,10 @@ export class CubeRoomComponent implements OnChanges {
 
   get socialBarWidth(): string {
     return `${this.room.npc.social}%`;
+  }
+
+  get hungerBarWidth(): string {
+    return `${this.room.npc.hunger}%`;
   }
 
   get ledHappiness(): string {
@@ -81,12 +84,19 @@ export class CubeRoomComponent implements OnChanges {
       case 'resting': return 'on-blue';
       case 'socializing': return 'on-purple';
       case 'moving': return 'on-yellow';
+      case 'eating':
+      case 'cooking': return 'on-green';
+      case 'reading': return 'on-blue';
+      case 'exercising': return 'on-yellow';
+      case 'watching_tv': return 'on-purple';
+      case 'playing': return 'on-green';
       default: return '';
     }
   }
 
   get isNpcAway(): boolean {
-    return this.room.npc.currentFloor !== this.room.npc.homeFloor;
+    return this.room.npc.currentFloor !== this.room.npc.homeFloor
+      || this.room.npc.currentBuildingId !== this.room.npc.homeBuildingId;
   }
 
   get cubeGlowStyle(): string {
@@ -97,6 +107,11 @@ export class CubeRoomComponent implements OnChanges {
   get cubeBorderNight(): string {
     if (!this.isNight) return '';
     return this.room.lightColor + '44';
+  }
+
+  get showFurniture(): string {
+    // Returns which furniture should be highlighted based on state
+    return this.room.npc.state;
   }
 
   onCubeClick(): void {

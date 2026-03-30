@@ -1,10 +1,12 @@
-<!-- Cube Room — Visual Room Scene -->
+<!-- Cube Room — Floor in a Building -->
+<!-- TWO MODES: 'interior' (zoomed in) shows room details, 'exterior' (zoomed out) shows facade -->
 <div
-  class="cube-container"
+  class="floor-container"
   [class.is-night]="isNight"
   [class.is-selected]="isSelected"
   [class.has-visitors]="room.visitors.length > 0"
   [class.interaction-glow]="showInteraction"
+  [class.exterior-mode]="detailLevel === 'exterior'"
   (click)="onCubeClick()">
 
   <!-- Interaction Emoji Burst -->
@@ -12,155 +14,249 @@
     <span class="interaction-burst">{{ interactionEmoji }}</span>
   }
 
-  <!-- Floor Number Tag -->
-  <div class="floor-tag">
-    <span class="floor-tag-num">{{ room.floor }}F</span>
-  </div>
-
-  <!-- Visitor Badge -->
-  @if (room.visitors.length > 0) {
-    <div class="visitor-badge">
-      👋 {{ room.visitors.length }}
+  <!-- ======================== EXTERIOR MODE (zoomed out) ======================== -->
+  @if (detailLevel === 'exterior') {
+    <div class="exterior-floor" [style.background]="isNight ? '#1e293b' : room.wallColor">
+      <!-- Exterior windows (facade) -->
+      <div class="facade-windows">
+        <div class="facade-window" [class.lit]="isNight && room.npc.state !== 'resting'" [style.box-shadow]="isNight && room.npc.state !== 'resting' ? '0 0 6px ' + room.lightColor + '66' : 'none'">
+          <div class="facade-glass" [class.night-glass]="isNight"></div>
+        </div>
+        <div class="facade-window" [class.lit]="isNight" [style.box-shadow]="isNight ? '0 0 6px ' + room.lightColor + '44' : 'none'">
+          <div class="facade-glass" [class.night-glass]="isNight"></div>
+        </div>
+        <div class="facade-window" [class.lit]="isNight && room.npc.state === 'working'" [style.box-shadow]="isNight && room.npc.state === 'working' ? '0 0 8px #3b82f680' : 'none'">
+          <div class="facade-glass" [class.night-glass]="isNight"></div>
+        </div>
+      </div>
+      <!-- Floor number on facade -->
+      <div class="facade-floor-num">{{ room.floor }}</div>
     </div>
   }
 
-  <!-- LED Strip (top edge) -->
-  <div class="led-strip">
-    <div class="led" [ngClass]="ledHappiness"></div>
-    <div class="led" [ngClass]="ledEnergy"></div>
-    <div class="led" [ngClass]="ledSocial"></div>
-    <div class="led" [ngClass]="ledState"></div>
-  </div>
+  <!-- ======================== INTERIOR MODE (zoomed in) ======================== -->
+  @if (detailLevel === 'interior') {
+    <!-- Floor Number Tag -->
+    <div class="floor-tag">
+      <span class="floor-tag-num">{{ room.floor }}F</span>
+    </div>
 
-  <!-- ROOM SCENE -->
-  <div class="room-scene">
-    <!-- Room Background (walls + floor) -->
-    <div class="room-wall">
-      <!-- Window -->
-      <div class="room-window">
-        <div class="window-frame">
-          <div class="window-pane" [class.night-pane]="isNight">
-            @if (isNight) {
-              <div class="window-star"></div>
-              <div class="window-star s2"></div>
-              <div class="window-moon"></div>
-            } @else {
-              <div class="window-cloud"></div>
-              <div class="window-sun"></div>
-            }
+    <!-- Visitor Badge -->
+    @if (room.visitors.length > 0) {
+      <div class="visitor-badge">
+        👋 {{ room.visitors.length }}
+      </div>
+    }
+
+    <!-- ROOM SCENE (interior cross-section) -->
+    <div class="room-scene">
+      <!-- Room Walls (interior — uses room's unique wall color) -->
+      <div class="room-wall" [style.background]="isNight ? 'linear-gradient(180deg, #1a1a2e, #16213e)' : 'linear-gradient(180deg, ' + room.wallColor + ', ' + room.wallColor + 'dd)'">
+
+        <!-- Window -->
+        <div class="room-window">
+          <div class="window-frame">
+            <div class="window-pane left-pane" [class.night-pane]="isNight">
+              @if (isNight) {
+                <div class="window-star"></div>
+                <div class="window-star s2"></div>
+              }
+            </div>
+            <div class="window-divider"></div>
+            <div class="window-pane right-pane" [class.night-pane]="isNight">
+              @if (!isNight) {
+                <div class="window-cloud"></div>
+              }
+            </div>
+          </div>
+          <div class="window-sill"></div>
+        </div>
+
+        <!-- Ceiling Light -->
+        <div class="room-ceiling-light" [class.light-on]="isNight || room.npc.state === 'working' || room.npc.state === 'reading'">
+          <div class="light-cord"></div>
+          <div class="light-fixture"></div>
+          <div class="light-glow" [style.background]="'radial-gradient(ellipse, ' + room.lightColor + '22, transparent 70%)'"></div>
+        </div>
+
+        <!-- Wall decorations (varied per room) -->
+        @if (room.hasPoster) {
+          <div class="wall-poster" [style.border-color]="room.lightColor">
+            <div class="poster-art" [style.background]="room.lightColor + '33'"></div>
+          </div>
+        }
+        <div class="wall-clock">
+          <div class="clock-face"></div>
+        </div>
+      </div>
+
+      <!-- Room Floor (uses room's unique floor color) -->
+      <div class="room-floor" [style.background]="isNight ? 'linear-gradient(180deg, #3d2b1f, #251a10)' : 'linear-gradient(180deg, ' + room.floorColor + ', ' + room.floorColor + 'cc)'"></div>
+
+      <!-- ==================== FURNITURE (conditional per room) ==================== -->
+
+      <!-- Bed Area (always present) -->
+      <div class="furniture bed" [class.in-use]="room.npc.state === 'resting' && !isNpcAway">
+        <div class="bed-headboard"></div>
+        <div class="bed-frame"></div>
+        <div class="bed-pillow"></div>
+        <div class="bed-blanket" [style.background]="room.lightColor"></div>
+      </div>
+
+      <!-- Desk Area (always present) -->
+      <div class="furniture desk" [class.in-use]="room.npc.state === 'working' && !isNpcAway">
+        <div class="desk-top"></div>
+        <div class="desk-leg leg-l"></div>
+        <div class="desk-leg leg-r"></div>
+        <div class="desk-monitor">
+          <div class="monitor-screen" [class.screen-on]="(room.npc.state === 'working' || room.npc.state === 'playing') && !isNpcAway"></div>
+          <div class="monitor-stand"></div>
+        </div>
+        <div class="desk-chair">
+          <div class="chair-back"></div>
+          <div class="chair-seat"></div>
+          <div class="chair-leg"></div>
+        </div>
+      </div>
+
+      <!-- Bookshelf (only in some rooms) -->
+      @if (room.hasBookshelf) {
+        <div class="furniture bookshelf" [class.in-use]="room.npc.state === 'reading' && !isNpcAway">
+          <div class="shelf-frame">
+            <div class="shelf-row">
+              <div class="book" [style.background]="room.lightColor"></div>
+              <div class="book" style="background:#ef4444"></div>
+              <div class="book" style="background:#22c55e"></div>
+              <div class="book" style="background:#f59e0b"></div>
+            </div>
+            <div class="shelf-row">
+              <div class="book" style="background:#a78bfa"></div>
+              <div class="book" style="background:#38bdf8"></div>
+              <div class="book" [style.background]="room.lightColor"></div>
+            </div>
           </div>
         </div>
-      </div>
+      }
 
-      <!-- Room Light (ceiling) -->
-      <div class="room-ceiling-light" [class.light-on]="isNight || room.npc.state === 'working'">
-        <div class="light-fixture"></div>
-        <div class="light-glow" [style.background]="'radial-gradient(ellipse, ' + room.lightColor + '22, transparent 70%)'"></div>
-      </div>
-    </div>
-
-    <div class="room-floor"></div>
-
-    <!-- FURNITURE based on state -->
-    <!-- Bed (always present) -->
-    <div class="furniture bed" [class.in-use]="room.npc.state === 'resting' && !isNpcAway">
-      <div class="bed-frame"></div>
-      <div class="bed-pillow"></div>
-      <div class="bed-blanket"></div>
-    </div>
-
-    <!-- Desk (always present) -->
-    <div class="furniture desk" [class.in-use]="room.npc.state === 'working' && !isNpcAway">
-      <div class="desk-top"></div>
-      <div class="desk-leg leg-l"></div>
-      <div class="desk-leg leg-r"></div>
-      <div class="desk-monitor">
-        <div class="monitor-screen" [class.screen-on]="room.npc.state === 'working' && !isNpcAway"></div>
-      </div>
-      <div class="desk-chair">
-        <div class="chair-back"></div>
-        <div class="chair-seat"></div>
-        <div class="chair-leg"></div>
-      </div>
-    </div>
-
-    <!-- NPC CHARACTER -->
-    @if (!isNpcAway) {
-      <div class="npc-character"
-           [class.state-resting]="room.npc.state === 'resting'"
-           [class.state-working]="room.npc.state === 'working'"
-           [class.state-socializing]="room.npc.state === 'socializing'"
-           [class.state-moving]="room.npc.state === 'moving'">
-        <!-- Head -->
-        <div class="char-head">
-          <div class="char-face">{{ room.npc.emoji }}</div>
+      <!-- TV / Couch (only in some rooms) -->
+      @if (room.hasTv) {
+        <div class="furniture tv-area" [class.in-use]="room.npc.state === 'watching_tv' && !isNpcAway">
+          <div class="tv-set">
+            <div class="tv-screen" [class.tv-on]="room.npc.state === 'watching_tv' && !isNpcAway"></div>
+            <div class="tv-stand-leg"></div>
+          </div>
+          <div class="couch">
+            <div class="couch-back" [style.background]="room.lightColor"></div>
+            <div class="couch-seat" [style.background]="room.lightColor + 'cc'"></div>
+            <div class="couch-arm-l" [style.background]="room.lightColor"></div>
+            <div class="couch-arm-r" [style.background]="room.lightColor"></div>
+          </div>
         </div>
-        <!-- Body -->
-        <div class="char-body" [style.background]="room.lightColor"></div>
-        <!-- Arms -->
-        <div class="char-arm arm-l"></div>
-        <div class="char-arm arm-r"></div>
-        <!-- Legs -->
-        <div class="char-leg leg-l"></div>
-        <div class="char-leg leg-r"></div>
+      }
 
-        <!-- State bubble -->
-        <div class="char-bubble">
-          @switch (room.npc.state) {
-            @case ('resting') { 💤 }
-            @case ('working') { 💻 }
-            @case ('socializing') { 💬 }
-            @case ('moving') { 🚶 }
-          }
+      <!-- Kitchen Area (only in some rooms) -->
+      @if (room.hasKitchen) {
+        <div class="furniture kitchen" [class.in-use]="(room.npc.state === 'cooking' || room.npc.state === 'eating') && !isNpcAway">
+          <div class="kitchen-counter">
+            <div class="stove-burner"></div>
+            <div class="stove-burner b2"></div>
+          </div>
+          <div class="kitchen-pot" [class.cooking-active]="room.npc.state === 'cooking' && !isNpcAway"></div>
+          <div class="fridge"></div>
+        </div>
+      }
+
+      <!-- Plant (decorative, only in some rooms) -->
+      @if (room.hasPlant) {
+        <div class="furniture room-plant">
+          <div class="plant-pot"></div>
+          <div class="plant-leaves" [style.background]="'#22c55e'"></div>
+          <div class="plant-leaf-2"></div>
+        </div>
+      }
+
+      <!-- Exercise Mat (when exercising) -->
+      @if (room.npc.state === 'exercising' && !isNpcAway) {
+        <div class="furniture exercise-mat">
+          <div class="mat"></div>
+          <div class="dumbbell">
+            <div class="weight-l"></div>
+            <div class="bar"></div>
+            <div class="weight-r"></div>
+          </div>
+        </div>
+      }
+
+      <!-- ==================== NPC CHARACTER ==================== -->
+      @if (!isNpcAway) {
+        <div class="npc-character"
+             [class.state-resting]="room.npc.state === 'resting'"
+             [class.state-working]="room.npc.state === 'working'"
+             [class.state-socializing]="room.npc.state === 'socializing'"
+             [class.state-moving]="room.npc.state === 'moving'"
+             [class.state-eating]="room.npc.state === 'eating'"
+             [class.state-reading]="room.npc.state === 'reading'"
+             [class.state-exercising]="room.npc.state === 'exercising'"
+             [class.state-watching-tv]="room.npc.state === 'watching_tv'"
+             [class.state-cooking]="room.npc.state === 'cooking'"
+             [class.state-playing]="room.npc.state === 'playing'">
+          <div class="char-head">
+            <div class="char-face">{{ room.npc.emoji }}</div>
+          </div>
+          <div class="char-body" [style.background]="room.lightColor"></div>
+          <div class="char-arm arm-l"></div>
+          <div class="char-arm arm-r"></div>
+          <div class="char-leg leg-l"></div>
+          <div class="char-leg leg-r"></div>
+          <div class="char-bubble">{{ stateEmoji }}</div>
+        </div>
+      } @else {
+        <div class="npc-away-indicator">
+          <span class="away-ghost">{{ room.npc.emoji }}</span>
+          <span class="away-label">Visitando {{ room.npc.currentFloor }}F</span>
+        </div>
+      }
+
+      <!-- VISITOR NPCs -->
+      @for (visitor of room.visitors; track visitor.id; let i = $index) {
+        <div class="visitor-character" [style.right]="(20 + i * 36) + 'px'">
+          <div class="char-head visitor-head">
+            <div class="char-face">{{ visitor.emoji }}</div>
+          </div>
+          <div class="char-body visitor-body"></div>
+          <div class="char-leg leg-l"></div>
+          <div class="char-leg leg-r"></div>
+          <div class="visitor-name-tag">{{ visitor.name }}</div>
+        </div>
+      }
+    </div>
+
+    <!-- INFO BAR -->
+    <div class="room-info-bar">
+      <div class="info-name">
+        <span class="info-avatar">{{ room.npc.emoji }}</span>
+        <span class="info-npc-name">{{ room.npc.name }}</span>
+        <span class="info-state-dot" [ngClass]="stateDotClass"></span>
+        <span class="info-state-label">{{ stateLabel }}</span>
+      </div>
+      <div class="info-stats">
+        <div class="info-micro" title="Felicidade">
+          <span class="micro-icon">😊</span>
+          <div class="micro-bar"><div class="micro-fill happiness" [style.width]="happinessBarWidth"></div></div>
+        </div>
+        <div class="info-micro" title="Energia">
+          <span class="micro-icon">⚡</span>
+          <div class="micro-bar"><div class="micro-fill energy" [style.width]="energyBarWidth"></div></div>
+        </div>
+        <div class="info-micro" title="Social">
+          <span class="micro-icon">💜</span>
+          <div class="micro-bar"><div class="micro-fill social" [style.width]="socialBarWidth"></div></div>
+        </div>
+        <div class="info-micro" title="Fome">
+          <span class="micro-icon">🍽️</span>
+          <div class="micro-bar"><div class="micro-fill hunger" [style.width]="hungerBarWidth"></div></div>
         </div>
       </div>
-    } @else {
-      <!-- Empty room indicator when NPC is away -->
-      <div class="npc-away-indicator">
-        <span class="away-ghost">{{ room.npc.emoji }}</span>
-        <span class="away-label">Visitando {{ room.npc.currentFloor }}F</span>
-      </div>
-    }
-
-    <!-- VISITOR NPCs -->
-    @for (visitor of room.visitors; track visitor.id; let i = $index) {
-      <div class="visitor-character" [style.right]="(20 + i * 40) + 'px'">
-        <div class="char-head visitor-head">
-          <div class="char-face">{{ visitor.emoji }}</div>
-        </div>
-        <div class="char-body visitor-body"></div>
-        <div class="char-leg leg-l"></div>
-        <div class="char-leg leg-r"></div>
-        <div class="visitor-name-tag">{{ visitor.name }}</div>
-      </div>
-    }
-  </div>
-
-  <!-- INFO BAR (bottom of cube) -->
-  <div class="room-info-bar">
-    <div class="info-name">
-      <span class="info-avatar">{{ room.npc.emoji }}</span>
-      <span class="info-npc-name">{{ room.npc.name }}</span>
-      <span class="info-state-dot" [ngClass]="stateDotClass"></span>
-      <span class="info-state-label">{{ stateLabel }}</span>
     </div>
-    <div class="info-stats">
-      <div class="info-micro" title="Felicidade">
-        <span class="micro-icon">😊</span>
-        <div class="micro-bar"><div class="micro-fill happiness" [style.width]="happinessBarWidth"></div></div>
-      </div>
-      <div class="info-micro" title="Energia">
-        <span class="micro-icon">⚡</span>
-        <div class="micro-bar"><div class="micro-fill energy" [style.width]="energyBarWidth"></div></div>
-      </div>
-      <div class="info-micro" title="Social">
-        <span class="micro-icon">💜</span>
-        <div class="micro-bar"><div class="micro-fill social" [style.width]="socialBarWidth"></div></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2.5D Depth -->
-  <div class="cube-depth-bottom"></div>
-  <div class="cube-depth-left"></div>
+  }
 </div>

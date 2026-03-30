@@ -13,8 +13,11 @@ export interface GameTime {
 export class TimeService {
   /** Game speed multiplier */
   private speedMultiplier = 1;
-  private readonly TICK_MS = 100; // real ms per tick
-  private readonly MINUTES_PER_TICK = 2; // game minutes per tick at 1x speed
+  private readonly TICK_MS = 250; // real ms per tick
+  private readonly MINUTES_PER_TICK = 1; // game minutes per tick at 1x speed
+
+  /** Float accumulator so fractional minutes aren't lost */
+  private minuteAccumulator = 0;
 
   private _time = new BehaviorSubject<GameTime>({
     hour: 8,
@@ -54,7 +57,15 @@ export class TimeService {
 
   private tick(): void {
     const current = this._time.value;
-    let minute = current.minute + this.MINUTES_PER_TICK * this.speedMultiplier;
+    this.minuteAccumulator += this.MINUTES_PER_TICK * this.speedMultiplier;
+
+    // Only emit when at least 1 full minute has accumulated
+    if (this.minuteAccumulator < 1) return;
+
+    const wholeMinutes = Math.floor(this.minuteAccumulator);
+    this.minuteAccumulator -= wholeMinutes;
+
+    let minute = current.minute + wholeMinutes;
     let hour = current.hour;
     let dayCount = current.dayCount;
 
@@ -74,7 +85,7 @@ export class TimeService {
     else if (hour >= 18 && hour < 20) phase = 'dusk';
     else phase = 'night';
 
-    this._time.next({ hour, minute: Math.floor(minute), dayCount, isNight, phase });
+    this._time.next({ hour, minute, dayCount, isNight, phase });
   }
 
   ngOnDestroy(): void {

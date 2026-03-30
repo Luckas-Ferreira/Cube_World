@@ -16,6 +16,8 @@ export class BuildingStackComponent {
   @Input() phase: 'dawn' | 'day' | 'dusk' | 'night' = 'day';
   @Input() isActive = false;
   @Input() selectedNpcId: string | null = null;
+  @Input() detailLevel: 'interior' | 'exterior' = 'interior';
+  @Input() zoom = 1;
   @Output() cubeClicked = new EventEmitter<Npc>();
   @Output() buildingSelected = new EventEmitter<string>();
 

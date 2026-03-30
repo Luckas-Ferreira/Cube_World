@@ -67,6 +67,16 @@ export class HomePage implements OnDestroy {
     return this.buildingService.getMoodInfo(this.selectedNpc.mood);
   }
 
+  get stateLabel(): string {
+    if (!this.selectedNpc) return '';
+    return this.buildingService.getStateLabel(this.selectedNpc.state);
+  }
+
+  get stateEmoji(): string {
+    if (!this.selectedNpc) return '';
+    return this.buildingService.getStateEmoji(this.selectedNpc.state);
+  }
+
   get skyGradient(): string {
     switch (this.phase) {
       case 'dawn':

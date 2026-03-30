@@ -119,14 +119,7 @@
         <div class="panel-stats">
           <div class="panel-row">
             <span class="panel-label">Estado</span>
-            <span class="panel-value">
-              @switch (selectedNpc.state) {
-                @case ('resting') { 😴 Descansando }
-                @case ('working') { 💼 Trabalhando }
-                @case ('socializing') { 💬 Socializando }
-                @case ('moving') { 🚶 Em Movimento }
-              }
-            </span>
+            <span class="panel-value">{{ stateEmoji }} {{ stateLabel }}</span>
           </div>
           <div class="panel-row">
             <span class="panel-label">Felicidade</span>
@@ -144,9 +137,14 @@
             <span class="panel-value-num">{{ selectedNpc.social | number:'1.0-0' }}%</span>
           </div>
           <div class="panel-row">
+            <span class="panel-label">Fome</span>
+            <div class="panel-bar-track"><div class="panel-bar-fill hunger-fill" [style.width.%]="selectedNpc.hunger"></div></div>
+            <span class="panel-value-num">{{ selectedNpc.hunger | number:'1.0-0' }}%</span>
+          </div>
+          <div class="panel-row">
             <span class="panel-label">Andar</span>
             <span class="panel-value">
-              {{ selectedNpc.currentFloor === selectedNpc.homeFloor
+              {{ selectedNpc.currentFloor === selectedNpc.homeFloor && selectedNpc.currentBuildingId === selectedNpc.homeBuildingId
                 ? '🏠 ' + selectedNpc.currentFloor
                 : '📍 ' + selectedNpc.currentFloor + ' (casa: ' + selectedNpc.homeFloor + ')'
               }}

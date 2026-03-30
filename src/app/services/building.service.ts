@@ -1,7 +1,17 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
-export type NpcState = 'resting' | 'working' | 'socializing' | 'moving';
+export type NpcState =
+  | 'resting'
+  | 'working'
+  | 'socializing'
+  | 'moving'
+  | 'eating'
+  | 'reading'
+  | 'exercising'
+  | 'watching_tv'
+  | 'cooking'
+  | 'playing';
 
 export interface Npc {
   id: string;
@@ -10,6 +20,7 @@ export interface Npc {
   happiness: number;
   energy: number;
   social: number;
+  hunger: number;
   state: NpcState;
   homeFloor: number;
   homeBuildingId: string;
@@ -19,12 +30,22 @@ export interface Npc {
   stateTimer: number;
 }
 
+export type RoomLayout = 'standard' | 'studio' | 'gamer' | 'bookworm' | 'chef' | 'minimalist' | 'luxury';
+
 export interface CubeRoom {
   id: string;
   floor: number;
   buildingId: string;
   energyLevel: number;
   lightColor: string;
+  wallColor: string;
+  floorColor: string;
+  layout: RoomLayout;
+  hasTv: boolean;
+  hasBookshelf: boolean;
+  hasKitchen: boolean;
+  hasPlant: boolean;
+  hasPoster: boolean;
   npc: Npc;
   visitors: Npc[];
 }
@@ -33,13 +54,13 @@ export interface Building {
   id: string;
   name: string;
   rooms: CubeRoom[];
-  position: number; // horizontal position index
+  position: number;
 }
 
 export interface GameEvent {
   time: string;
   message: string;
-  type: 'system' | 'social' | 'move' | 'mood' | 'alert';
+  type: 'system' | 'social' | 'move' | 'mood' | 'alert' | 'activity';
 }
 
 const BUILDING_NAMES = [
@@ -62,7 +83,63 @@ const NPC_EMOJIS = [
   '🧝', '🧛', '🧜', '🧞', '🧟', '🦹', '🧑‍🏫', '🧑‍⚕️',
 ];
 
-const SOCIAL_EMOJIS = ['💬', '❤️', '🎵', '⚡', '✨', '🤝', '🎉', '💡', '🌟', '🫶'];
+const SOCIAL_EMOJIS = ['💬', '❤️', '🎵', '⚡', '✨', '🤝', '🎉', '💡', '🌟', '🫶', '🍕', '☕', '🎮', '📖', '🏋️'];
+
+const ACTIVITY_MESSAGES: Record<string, string[]> = {
+  eating: [
+    'está fazendo um lanche 🍕',
+    'está almoçando 🍽️',
+    'está tomando café ☕',
+    'está saboreando uma refeição 🥗',
+  ],
+  reading: [
+    'está lendo um livro 📚',
+    'está lendo notícias 📰',
+    'está estudando 📖',
+    'está lendo um mangá 📕',
+  ],
+  exercising: [
+    'está se exercitando 🏋️',
+    'está fazendo yoga 🧘',
+    'está alongando 🤸',
+    'está fazendo flexões 💪',
+  ],
+  watching_tv: [
+    'está assistindo TV 📺',
+    'está vendo um filme 🎬',
+    'está maratonando série 🍿',
+    'está assistindo ao noticiário 📡',
+  ],
+  cooking: [
+    'está cozinhando 👨‍🍳',
+    'está preparando um bolo 🎂',
+    'está fazendo sopa 🍲',
+    'está experimentando receita nova 🧑‍🍳',
+  ],
+  playing: [
+    'está jogando videogame 🎮',
+    'está jogando cartas 🃏',
+    'está tocando violão 🎸',
+    'está brincando com um pet 🐾',
+  ],
+  working: [
+    'está trabalhando no computador 💻',
+    'está em reunião online 📹',
+    'está programando 🖥️',
+    'está fazendo planilhas 📊',
+  ],
+};
+
+const VISIT_MESSAGES = [
+  'foi visitar {host} para conversar 💬',
+  'passou na casa de {host} para um café ☕',
+  'foi jogar videogame com {host} 🎮',
+  'foi assistir filme com {host} 🍿',
+  'levou um bolo para {host} 🎂',
+  'foi estudar junto com {host} 📚',
+  'convidou {host} para um jogo de cartas 🃏',
+  'foi tocar música com {host} 🎵',
+];
 
 const MOODS: Record<string, { emoji: string; label: string }> = {
   ecstatic: { emoji: '🤩', label: 'Extasiado' },
@@ -71,6 +148,8 @@ const MOODS: Record<string, { emoji: string; label: string }> = {
   tired: { emoji: '😴', label: 'Cansado' },
   lonely: { emoji: '😢', label: 'Solitário' },
   angry: { emoji: '😤', label: 'Irritado' },
+  hungry: { emoji: '🤤', label: 'Com Fome' },
+  energetic: { emoji: '⚡', label: 'Energético' },
 };
 
 @Injectable({ providedIn: 'root' })
@@ -90,6 +169,7 @@ export class BuildingService {
   private npcNameIndex = 0;
   private buildingNameIndex = 0;
   private aiTimer: ReturnType<typeof setInterval> | null = null;
+  private activityEventCooldown = 0;
 
   constructor() {
     this.startAILoop();
@@ -164,12 +244,22 @@ export class BuildingService {
 
     const floor = building.rooms.length + 1;
     const npc = this.createNpc(floor, buildingId);
+    const layout = this.randomLayout();
+    const { wallColor, floorColor } = this.randomRoomColors();
     const room: CubeRoom = {
       id: `room-${buildingId}-${floor}-${Date.now()}`,
       floor,
       buildingId,
       energyLevel: 70 + Math.random() * 30,
       lightColor: this.randomLightColor(),
+      wallColor,
+      floorColor,
+      layout,
+      hasTv: layout === 'gamer' || layout === 'luxury' || Math.random() > 0.4,
+      hasBookshelf: layout === 'bookworm' || layout === 'standard' || Math.random() > 0.5,
+      hasKitchen: layout === 'chef' || layout === 'standard' || layout === 'luxury' || Math.random() > 0.5,
+      hasPlant: Math.random() > 0.4,
+      hasPoster: Math.random() > 0.5,
       npc,
       visitors: [],
     };
@@ -211,6 +301,7 @@ export class BuildingService {
     }
 
     const previousFloor = npc.currentFloor;
+    const previousBuildingId = npc.currentBuildingId;
     npc.currentFloor = targetFloor;
     npc.currentBuildingId = targetBuildingId;
     npc.state = 'moving';
@@ -229,15 +320,18 @@ export class BuildingService {
     }
 
     this._buildings.next(buildings);
-    this.addEvent(
-      timeDisplay,
-      `${npc.emoji} ${npc.name} ${targetFloor > previousFloor ? '⬆️ subiu' : '⬇️ desceu'} para o andar ${targetFloor}.`,
-      'move'
-    );
+
+    const crossBuilding = previousBuildingId !== targetBuildingId;
+    const dirEmoji = targetFloor > previousFloor ? '⬆️ subiu' : '⬇️ desceu';
+    const moveMsg = crossBuilding
+      ? `${npc.emoji} ${npc.name} foi para ${targetBuilding.name}, andar ${targetFloor}.`
+      : `${npc.emoji} ${npc.name} ${dirEmoji} para o andar ${targetFloor}.`;
+
+    this.addEvent(timeDisplay, moveMsg, 'move');
 
     // Trigger interaction if visiting someone
     if (targetFloor !== npc.homeFloor || targetBuildingId !== npc.homeBuildingId) {
-      setTimeout(() => this.triggerInteraction(npc, targetRoom, timeDisplay), 500);
+      setTimeout(() => this.triggerVisitInteraction(npc, targetRoom, timeDisplay), 500);
     }
 
     return true;
@@ -248,7 +342,7 @@ export class BuildingService {
   }
 
   addEvent(time: string, message: string, type: GameEvent['type']): void {
-    const events = [{ time, message, type }, ...this._events.value].slice(0, 50);
+    const events = [{ time, message, type }, ...this._events.value].slice(0, 80);
     this._events.next(events);
   }
 
@@ -260,26 +354,61 @@ export class BuildingService {
     return MOODS[mood] || MOODS['neutral'];
   }
 
-  private triggerInteraction(visitor: Npc, room: CubeRoom, timeDisplay: string): void {
+  getStateLabel(state: NpcState): string {
+    const labels: Record<NpcState, string> = {
+      resting: 'Descansando',
+      working: 'Trabalhando',
+      socializing: 'Socializando',
+      moving: 'Em Movimento',
+      eating: 'Comendo',
+      reading: 'Lendo',
+      exercising: 'Exercitando',
+      watching_tv: 'Assistindo TV',
+      cooking: 'Cozinhando',
+      playing: 'Jogando',
+    };
+    return labels[state] || state;
+  }
+
+  getStateEmoji(state: NpcState): string {
+    const emojis: Record<NpcState, string> = {
+      resting: '😴',
+      working: '💼',
+      socializing: '💬',
+      moving: '🚶',
+      eating: '🍽️',
+      reading: '📖',
+      exercising: '🏋️',
+      watching_tv: '📺',
+      cooking: '👨‍🍳',
+      playing: '🎮',
+    };
+    return emojis[state] || '❓';
+  }
+
+  private triggerVisitInteraction(visitor: Npc, room: CubeRoom, timeDisplay: string): void {
     const host = room.npc;
     const emoji = this.getInteractionEmoji();
 
-    visitor.happiness = Math.min(100, visitor.happiness + 8);
-    visitor.social = Math.min(100, visitor.social + 15);
+    visitor.happiness = Math.min(100, visitor.happiness + 10);
+    visitor.social = Math.min(100, visitor.social + 18);
     visitor.state = 'socializing';
-    visitor.stateTimer = 20;
+    visitor.stateTimer = 25;
 
-    host.happiness = Math.min(100, host.happiness + 5);
-    host.social = Math.min(100, host.social + 10);
+    host.happiness = Math.min(100, host.happiness + 7);
+    host.social = Math.min(100, host.social + 12);
     host.state = 'socializing';
-    host.stateTimer = 20;
+    host.stateTimer = 25;
 
     this.updateMoods([visitor, host]);
     this._buildings.next([...this._buildings.value]);
 
+    const visitMsg = VISIT_MESSAGES[Math.floor(Math.random() * VISIT_MESSAGES.length)]
+      .replace('{host}', host.name);
+
     this.addEvent(
       timeDisplay,
-      `${emoji} ${visitor.name} e ${host.name} estão interagindo!`,
+      `${emoji} ${visitor.name} ${visitMsg}`,
       'social'
     );
   }
@@ -297,6 +426,7 @@ export class BuildingService {
       happiness: 60 + Math.random() * 30,
       energy: 70 + Math.random() * 30,
       social: 40 + Math.random() * 30,
+      hunger: 60 + Math.random() * 30,
       state: 'resting',
       homeFloor: floor,
       homeBuildingId: buildingId,
@@ -319,6 +449,7 @@ export class BuildingService {
     if (buildings.length === 0) return;
 
     let changed = false;
+    if (this.activityEventCooldown > 0) this.activityEventCooldown--;
 
     for (const building of buildings) {
       for (const room of building.rooms) {
@@ -326,8 +457,9 @@ export class BuildingService {
 
         // Decay stats
         npc.energy = Math.max(0, npc.energy - 0.04);
-        npc.social = Math.max(0, npc.social - 0.03);
+        npc.social = Math.max(0, npc.social - 0.035);
         npc.happiness = Math.max(0, npc.happiness - 0.01);
+        npc.hunger = Math.max(0, npc.hunger - 0.05);
 
         // Room energy fluctuation
         room.energyLevel = Math.max(20, Math.min(100, room.energyLevel + (Math.random() - 0.5) * 0.5));
@@ -340,39 +472,54 @@ export class BuildingService {
 
         changed = true;
 
-        if (npc.energy < 25) {
-          // Need rest — go home if away
+        // Priority needs
+        if (npc.energy < 20) {
+          // Exhausted — go home and rest
           if (npc.currentFloor !== npc.homeFloor || npc.currentBuildingId !== npc.homeBuildingId) {
             this.aiReturnHome(npc, buildings);
           }
           npc.state = 'resting';
           npc.stateTimer = 30 + Math.floor(Math.random() * 20);
-          npc.energy = Math.min(100, npc.energy + 20);
-        } else if (npc.social < 30 && building.rooms.length > 1) {
-          // Try to socialize
+          npc.energy = Math.min(100, npc.energy + 25);
+        } else if (npc.hunger < 20) {
+          // Hungry — go home and eat/cook
+          if (npc.currentFloor !== npc.homeFloor || npc.currentBuildingId !== npc.homeBuildingId) {
+            this.aiReturnHome(npc, buildings);
+          }
+          const cookOrEat = Math.random() > 0.5;
+          npc.state = cookOrEat ? 'cooking' : 'eating';
+          npc.stateTimer = 10 + Math.floor(Math.random() * 10);
+          npc.hunger = Math.min(100, npc.hunger + 30);
+          npc.energy = Math.min(100, npc.energy + 5);
+          npc.happiness = Math.min(100, npc.happiness + 3);
+        } else if (npc.social < 25 && this.totalFloors > 1) {
+          // Lonely — go visit someone
           npc.state = 'socializing';
           npc.stateTimer = 25;
           if (npc.currentFloor === npc.homeFloor && npc.currentBuildingId === npc.homeBuildingId) {
-            this.aiMoveToNeighbor(npc, building);
+            // Try to visit someone
+            if (building.rooms.length > 1 && Math.random() > 0.3) {
+              this.aiMoveToNeighbor(npc, building);
+            } else if (this._buildings.value.length > 1) {
+              this.aiVisitOtherBuilding(npc, building);
+            }
           }
         } else if (npc.currentFloor !== npc.homeFloor || npc.currentBuildingId !== npc.homeBuildingId) {
-          // Go back home
-          this.aiReturnHome(npc, buildings);
-        } else {
-          // Pick random activity at home
-          const roll = Math.random();
-          if (roll < 0.4) {
-            npc.state = 'working';
-            npc.stateTimer = 20 + Math.floor(Math.random() * 30);
-            npc.energy = Math.max(0, npc.energy - 5);
-            npc.happiness = Math.min(100, npc.happiness + 2);
-          } else if (roll < 0.65 && building.rooms.length > 1) {
-            this.aiMoveToNeighbor(npc, building);
-          } else {
-            npc.state = 'resting';
+          // Away from home — maybe stay socializing or go back
+          const stayChance = Math.random();
+          if (stayChance < 0.4) {
+            // Stay and socialize more
+            npc.state = 'socializing';
             npc.stateTimer = 15 + Math.floor(Math.random() * 15);
-            npc.energy = Math.min(100, npc.energy + 10);
+            npc.social = Math.min(100, npc.social + 8);
+            npc.happiness = Math.min(100, npc.happiness + 3);
+          } else {
+            // Go back home
+            this.aiReturnHome(npc, buildings);
           }
+        } else {
+          // At home — pick a varied activity
+          this.aiPickHomeActivity(npc, building);
         }
 
         this.updateMood(npc);
@@ -390,6 +537,74 @@ export class BuildingService {
     }
 
     this._buildings.next([...buildings]);
+  }
+
+  private aiPickHomeActivity(npc: Npc, building: Building): void {
+    const roll = Math.random();
+
+    if (roll < 0.12) {
+      npc.state = 'working';
+      npc.stateTimer = 20 + Math.floor(Math.random() * 30);
+      npc.energy = Math.max(0, npc.energy - 5);
+      npc.happiness = Math.min(100, npc.happiness + 2);
+      this.maybeLogActivity(npc, 'working');
+    } else if (roll < 0.20) {
+      npc.state = 'eating';
+      npc.stateTimer = 8 + Math.floor(Math.random() * 10);
+      npc.hunger = Math.min(100, npc.hunger + 25);
+      npc.energy = Math.min(100, npc.energy + 5);
+      npc.happiness = Math.min(100, npc.happiness + 3);
+      this.maybeLogActivity(npc, 'eating');
+    } else if (roll < 0.28) {
+      npc.state = 'reading';
+      npc.stateTimer = 15 + Math.floor(Math.random() * 20);
+      npc.happiness = Math.min(100, npc.happiness + 4);
+      this.maybeLogActivity(npc, 'reading');
+    } else if (roll < 0.36) {
+      npc.state = 'exercising';
+      npc.stateTimer = 10 + Math.floor(Math.random() * 15);
+      npc.energy = Math.max(0, npc.energy - 8);
+      npc.happiness = Math.min(100, npc.happiness + 6);
+      npc.social = Math.min(100, npc.social + 2);
+      this.maybeLogActivity(npc, 'exercising');
+    } else if (roll < 0.44) {
+      npc.state = 'watching_tv';
+      npc.stateTimer = 18 + Math.floor(Math.random() * 25);
+      npc.energy = Math.min(100, npc.energy + 3);
+      npc.happiness = Math.min(100, npc.happiness + 2);
+      this.maybeLogActivity(npc, 'watching_tv');
+    } else if (roll < 0.50) {
+      npc.state = 'cooking';
+      npc.stateTimer = 8 + Math.floor(Math.random() * 12);
+      npc.hunger = Math.min(100, npc.hunger + 20);
+      npc.happiness = Math.min(100, npc.happiness + 4);
+      this.maybeLogActivity(npc, 'cooking');
+    } else if (roll < 0.58) {
+      npc.state = 'playing';
+      npc.stateTimer = 15 + Math.floor(Math.random() * 20);
+      npc.happiness = Math.min(100, npc.happiness + 7);
+      npc.energy = Math.max(0, npc.energy - 3);
+      this.maybeLogActivity(npc, 'playing');
+    } else if (roll < 0.74 && building.rooms.length > 1) {
+      // Visit neighbor in same building
+      this.aiMoveToNeighbor(npc, building);
+    } else if (roll < 0.84 && this._buildings.value.length > 1) {
+      // Visit someone in another building
+      this.aiVisitOtherBuilding(npc, building);
+    } else {
+      npc.state = 'resting';
+      npc.stateTimer = 12 + Math.floor(Math.random() * 15);
+      npc.energy = Math.min(100, npc.energy + 12);
+    }
+  }
+
+  private maybeLogActivity(npc: Npc, activity: string): void {
+    if (this.activityEventCooldown > 0) return;
+    const messages = ACTIVITY_MESSAGES[activity];
+    if (!messages) return;
+    const msg = messages[Math.floor(Math.random() * messages.length)];
+    this.addEvent('', `${npc.emoji} ${npc.name} ${msg}`, 'activity');
+    this.activityEventCooldown = 15; // Don't spam
   }
 
   private aiMoveToNeighbor(npc: Npc, building: Building): void {
@@ -414,19 +629,78 @@ export class BuildingService {
 
       npc.currentFloor = targetFloor;
       npc.state = 'moving';
-      npc.stateTimer = 5;
+      npc.stateTimer = 4;
 
       if (targetFloor !== npc.homeFloor || npc.currentBuildingId !== npc.homeBuildingId) {
         targetRoom.visitors = [...targetRoom.visitors.filter((v) => v.id !== npc.id), npc];
 
         const host = targetRoom.npc;
-        npc.social = Math.min(100, npc.social + 10);
-        npc.happiness = Math.min(100, npc.happiness + 3);
-        host.social = Math.min(100, host.social + 5);
-        host.happiness = Math.min(100, host.happiness + 2);
+        npc.social = Math.min(100, npc.social + 12);
+        npc.happiness = Math.min(100, npc.happiness + 5);
+        host.social = Math.min(100, host.social + 8);
+        host.happiness = Math.min(100, host.happiness + 3);
         host.state = 'socializing';
-        host.stateTimer = 15;
+        host.stateTimer = 18;
+
+        // Log the visit
+        const visitMsg = VISIT_MESSAGES[Math.floor(Math.random() * VISIT_MESSAGES.length)]
+          .replace('{host}', host.name);
+        if (this.activityEventCooldown <= 0) {
+          this.addEvent('', `${npc.emoji} ${npc.name} ${visitMsg}`, 'social');
+          this.activityEventCooldown = 10;
+        }
       }
+    }
+  }
+
+  private aiVisitOtherBuilding(npc: Npc, currentBuilding: Building): void {
+    const otherBuildings = this._buildings.value.filter(
+      (b) => b.id !== currentBuilding.id && b.rooms.length > 0
+    );
+    if (otherBuildings.length === 0) return;
+
+    const targetBuilding = otherBuildings[Math.floor(Math.random() * otherBuildings.length)];
+    const targetFloor = 1 + Math.floor(Math.random() * targetBuilding.rooms.length);
+    const targetRoom = targetBuilding.rooms.find((r) => r.floor === targetFloor);
+
+    if (!targetRoom) return;
+
+    // Remove from current visitors
+    const sourceRoom = currentBuilding.rooms.find((r) => r.floor === npc.currentFloor);
+    if (sourceRoom && (npc.currentFloor !== npc.homeFloor || npc.currentBuildingId !== npc.homeBuildingId)) {
+      sourceRoom.visitors = sourceRoom.visitors.filter((v) => v.id !== npc.id);
+    }
+
+    npc.currentFloor = targetFloor;
+    npc.currentBuildingId = targetBuilding.id;
+    npc.state = 'moving';
+    npc.stateTimer = 6;
+
+    // Add as visitor
+    targetRoom.visitors = [...targetRoom.visitors.filter((v) => v.id !== npc.id), npc];
+
+    const host = targetRoom.npc;
+    npc.social = Math.min(100, npc.social + 15);
+    npc.happiness = Math.min(100, npc.happiness + 5);
+    host.social = Math.min(100, host.social + 10);
+    host.happiness = Math.min(100, host.happiness + 4);
+    host.state = 'socializing';
+    host.stateTimer = 20;
+
+    // Update home room reference
+    const homeBuilding = this._buildings.value.find((b) => b.id === npc.homeBuildingId);
+    const homeRoom = homeBuilding?.rooms.find((r) => r.floor === npc.homeFloor);
+    if (homeRoom) {
+      homeRoom.npc = { ...npc };
+    }
+
+    if (this.activityEventCooldown <= 0) {
+      this.addEvent(
+        '',
+        `🏢 ${npc.emoji} ${npc.name} saiu de ${currentBuilding.name} e foi visitar ${host.name} no ${targetBuilding.name}!`,
+        'social'
+      );
+      this.activityEventCooldown = 8;
     }
   }
 
@@ -442,7 +716,7 @@ export class BuildingService {
     npc.currentFloor = npc.homeFloor;
     npc.currentBuildingId = npc.homeBuildingId;
     npc.state = 'resting';
-    npc.stateTimer = 10;
+    npc.stateTimer = 8;
   }
 
   private updateMoods(npcs: Npc[]): void {
@@ -452,16 +726,38 @@ export class BuildingService {
   private updateMood(npc: Npc): void {
     const avg = (npc.happiness + npc.energy + npc.social) / 3;
     if (avg > 80) npc.mood = 'ecstatic';
+    else if (npc.energy > 85 && npc.happiness > 70) npc.mood = 'energetic';
     else if (avg > 60) npc.mood = 'happy';
     else if (avg > 40) npc.mood = 'neutral';
+    else if (npc.hunger < 20) npc.mood = 'hungry';
     else if (npc.energy < 20) npc.mood = 'tired';
     else if (npc.social < 20) npc.mood = 'lonely';
     else npc.mood = 'angry';
   }
 
   private randomLightColor(): string {
-    const colors = ['#6366f1', '#a78bfa', '#2dd4bf', '#38bdf8', '#f59e0b', '#f43f5e'];
+    const colors = ['#6366f1', '#a78bfa', '#2dd4bf', '#38bdf8', '#f59e0b', '#f43f5e', '#22c55e', '#ec4899'];
     return colors[Math.floor(Math.random() * colors.length)];
+  }
+
+  private randomLayout(): RoomLayout {
+    const layouts: RoomLayout[] = ['standard', 'studio', 'gamer', 'bookworm', 'chef', 'minimalist', 'luxury'];
+    return layouts[Math.floor(Math.random() * layouts.length)];
+  }
+
+  private randomRoomColors(): { wallColor: string; floorColor: string } {
+    const wallColors = [
+      { wall: '#e8ddd0', floor: '#b8956a' }, // cream / wood
+      { wall: '#dce8e0', floor: '#8a9e8f' }, // sage green / grey wood
+      { wall: '#e0d8e8', floor: '#a08a7a' }, // lavender / walnut
+      { wall: '#e8e0d0', floor: '#c4a882' }, // warm beige / oak
+      { wall: '#d8e4e8', floor: '#7a8e9e' }, // sky blue / dark wood
+      { wall: '#e8d8d4', floor: '#b0907a' }, // pink beige / cherry
+      { wall: '#e0e0d0', floor: '#9a956a' }, // olive / bamboo
+      { wall: '#e4dce8', floor: '#8a7a6a' }, // lilac / dark walnut
+    ];
+    const choice = wallColors[Math.floor(Math.random() * wallColors.length)];
+    return { wallColor: choice.wall, floorColor: choice.floor };
   }
 
   ngOnDestroy(): void {

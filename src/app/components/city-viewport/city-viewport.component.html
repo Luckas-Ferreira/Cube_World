@@ -7,7 +7,7 @@
      (mouseleave)="onMouseUp()">
 
   <!-- City Content (zoomable) -->
-  <div class="city-content" [style.transform]="'scale(' + zoom + ')'" [style.transform-origin]="'center bottom'">
+  <div class="city-content" [style.transform]="'scale(' + zoom + ')'" [style.transform-origin]="'center center'">
     
     <!-- Empty state -->
     @if (buildings.length === 0) {
@@ -27,14 +27,32 @@
           [phase]="phase"
           [isActive]="activeBuildingId === building.id"
           [selectedNpcId]="selectedNpcId"
+          [detailLevel]="detailLevel"
+          [zoom]="zoom"
           (cubeClicked)="onCubeClicked($event)"
           (buildingSelected)="onBuildingSelected($event)">
         </app-building-stack>
       }
     </div>
 
-    <!-- City Ground (infinite-ish ground plane) -->
-    <div class="city-ground-plane">
+    <!-- ============ ROAD / HIGHWAY ============ -->
+    <div class="city-road" [class.night-road]="isNight">
+      <!-- Sidewalk top -->
+      <div class="road-sidewalk sidewalk-top"></div>
+      
+      <!-- Road surface with lanes -->
+      <div class="road-surface">
+        <div class="road-lane-marking"></div>
+        <div class="road-center-line"></div>
+        <div class="road-lane-marking bottom-lane"></div>
+      </div>
+
+      <!-- Sidewalk bottom -->
+      <div class="road-sidewalk sidewalk-bottom"></div>
+    </div>
+
+    <!-- City Ground below the road -->
+    <div class="city-ground-plane" [class.night-ground]="isNight">
       <div class="ground-grass"></div>
     </div>
   </div>
