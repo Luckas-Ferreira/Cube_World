@@ -1,0 +1,1094 @@
+/* ============================================================
+   CubeRoom — Building Floor Cross-Section
+   NO rounded corners, NO glassmorphism — looks like a real floor
+   ============================================================ */
+@reference "tailwindcss";
+
+:host {
+  display: block;
+  animation: slide-up 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* ---- Floor Container — Looks like a building floor ---- */
+.floor-container {
+  @apply relative cursor-pointer overflow-hidden;
+  /* NO border-radius — it's a floor in a building */
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 3px solid #6b7280;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  &.is-selected {
+    background: rgba(99, 102, 241, 0.08);
+    box-shadow: inset 0 0 20px rgba(99, 102, 241, 0.1);
+    border-bottom-color: #6366f1;
+  }
+
+  &.interaction-glow {
+    background: rgba(45, 212, 191, 0.06);
+    box-shadow: inset 0 0 20px rgba(45, 212, 191, 0.08);
+  }
+
+  &.is-night {
+    border-bottom-color: #334155;
+  }
+}
+
+/* ---- Floor Tag (painted on wall) ---- */
+.floor-tag {
+  @apply absolute top-2 left-3;
+  z-index: 20;
+}
+
+.floor-tag-num {
+  font-family: 'JetBrains Mono', monospace;
+  @apply text-xs font-bold px-1.5 py-0.5 rounded;
+  background: rgba(0, 0, 0, 0.3);
+  color: #a78bfa;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ---- Visitor Badge ---- */
+.visitor-badge {
+  @apply absolute top-2 right-3 rounded-full px-2 py-0.5 text-xs font-semibold;
+  z-index: 20;
+  background: rgba(45, 212, 191, 0.2);
+  border: 1px solid rgba(45, 212, 191, 0.3);
+  color: #2dd4bf;
+  animation: pop 0.3s ease-out;
+}
+
+/* ============================================================
+   ROOM SCENE — Interior cross-section
+   ============================================================ */
+.room-scene {
+  position: relative;
+  height: 120px;
+  overflow: hidden;
+}
+
+/* Room Wall — reacts to isNight */
+.room-wall {
+  @apply absolute inset-0;
+  /* Wallpaper / paint look */
+  background: linear-gradient(180deg, #e8ddd0 0%, #e0d5c6 50%, #d8ccbc 100%);
+  transition: background 2.5s ease;
+
+  .floor-container.is-night & {
+    background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #1a1830 100%);
+  }
+
+  /* Subtle wallpaper pattern */
+  &::after {
+    content: '';
+    @apply absolute inset-0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(0,0,0,0.03) 59px, rgba(0,0,0,0.03) 60px),
+      repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(0,0,0,0.02) 79px, rgba(0,0,0,0.02) 80px);
+    pointer-events: none;
+  }
+}
+
+/* Room Floor (wood planks) */
+.room-floor {
+  @apply absolute bottom-0 left-0 right-0;
+  height: 24px;
+  background: linear-gradient(180deg, #b8956a 0%, #a88558 50%, #967548 100%);
+  border-top: 2px solid #c4a070;
+  z-index: 2;
+  transition: background 2.5s ease, border-color 2.5s ease;
+
+  .floor-container.is-night & {
+    background: linear-gradient(180deg, #3d2b1f 0%, #2d1f15 50%, #251a10 100%);
+    border-top-color: #4a3528;
+  }
+
+  /* Wood plank lines */
+  &::after {
+    content: '';
+    @apply absolute inset-0;
+    background:
+      repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(0,0,0,0.08) 50px, rgba(0,0,0,0.08) 51px);
+  }
+}
+
+/* ---- Window ---- */
+.room-window {
+  @apply absolute;
+  top: 8px;
+  right: 16px;
+  z-index: 3;
+}
+
+.window-frame {
+  @apply flex gap-0;
+  width: 50px;
+  height: 50px;
+  background: #a0825c;
+  border-radius: 2px;
+  padding: 3px;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+
+  .floor-container.is-night & {
+    background: #3a3040;
+  }
+}
+
+.window-pane {
+  @apply flex-1 h-full rounded-sm relative overflow-hidden;
+  background: linear-gradient(180deg, #87ceeb 0%, #b8e4f9 100%);
+  transition: background 2.5s ease;
+
+  &.night-pane {
+    background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+  }
+}
+
+.window-divider {
+  width: 2px;
+  background: #a0825c;
+  .floor-container.is-night & { background: #3a3040; }
+}
+
+.window-sill {
+  @apply mx-auto;
+  width: 54px;
+  height: 4px;
+  background: #a0825c;
+  border-radius: 0 0 2px 2px;
+  box-shadow: 0 2px 3px rgba(0,0,0,0.1);
+
+  .floor-container.is-night & { background: #3a3040; }
+}
+
+.window-cloud {
+  @apply absolute;
+  width: 12px; height: 5px;
+  background: white;
+  border-radius: 5px;
+  top: 10px; left: 3px;
+  opacity: 0.7;
+  animation: cloudDrift 8s ease-in-out infinite;
+}
+
+.window-star {
+  @apply absolute;
+  width: 2px; height: 2px;
+  background: white;
+  border-radius: 50%;
+  top: 8px; left: 6px;
+  animation: twinkle 2s ease-in-out infinite;
+
+  &.s2 { top: 18px; left: 14px; animation-delay: 0.7s; }
+}
+
+@keyframes cloudDrift {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+
+/* ---- Ceiling Light ---- */
+.room-ceiling-light {
+  @apply absolute;
+  top: 0;
+  left: 45%;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+
+.light-cord {
+  width: 1px;
+  height: 10px;
+  background: #64748b;
+  margin: 0 auto;
+}
+
+.light-fixture {
+  width: 16px; height: 5px;
+  margin: 0 auto;
+  background: #94a3b8;
+  border-radius: 0 0 3px 3px;
+
+  .floor-container.is-night & { background: #475569; }
+}
+
+.light-glow {
+  @apply absolute;
+  width: 80px; height: 70px;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+
+  .room-ceiling-light.light-on & { opacity: 1; }
+}
+
+/* ---- Wall Clock ---- */
+.wall-clock {
+  @apply absolute;
+  top: 14px;
+  left: 50%;
+  z-index: 3;
+}
+
+.clock-face {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #f8fafc;
+  border: 2px solid #94a3b8;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+
+  .floor-container.is-night & {
+    background: #1e293b;
+    border-color: #475569;
+  }
+}
+
+/* ============================================================
+   FURNITURE
+   ============================================================ */
+.furniture {
+  position: absolute;
+  z-index: 5;
+  transition: opacity 0.3s ease;
+}
+
+/* ----- BED (left side) ----- */
+.bed {
+  bottom: 24px;
+  left: 10px;
+}
+
+.bed-headboard {
+  @apply absolute;
+  width: 4px;
+  height: 20px;
+  background: #78350f;
+  left: 0;
+  bottom: 0;
+  border-radius: 2px 2px 0 0;
+
+  .floor-container.is-night & { background: #451a03; }
+}
+
+.bed-frame {
+  width: 55px; height: 14px;
+  background: #92400e;
+  border-radius: 2px;
+  position: relative;
+  margin-left: 4px;
+
+  .floor-container.is-night & { background: #5c2d0e; }
+}
+
+.bed-pillow {
+  @apply absolute;
+  width: 14px; height: 9px;
+  background: #fef3c7;
+  border-radius: 2px;
+  top: -4px; left: 6px;
+
+  .floor-container.is-night & { background: #78716c; }
+}
+
+.bed-blanket {
+  @apply absolute;
+  width: 38px; height: 11px;
+  background: #6366f1;
+  border-radius: 2px;
+  top: -3px; right: 3px;
+  opacity: 0.75;
+
+  .bed.in-use & { height: 15px; top: -7px; opacity: 1; }
+  .floor-container.is-night & { background: #4338ca; }
+}
+
+/* ----- DESK (right side) ----- */
+.desk {
+  bottom: 24px;
+  right: 22px;
+}
+
+.desk-top {
+  width: 42px; height: 3px;
+  background: #a0825c;
+  border-radius: 1px;
+  position: relative;
+  .floor-container.is-night & { background: #5c4033; }
+}
+
+.desk-leg {
+  @apply absolute;
+  width: 3px; height: 16px;
+  background: #92774a;
+  bottom: -16px;
+
+  &.leg-l { left: 2px; }
+  &.leg-r { right: 2px; }
+  .floor-container.is-night & { background: #4a3520; }
+}
+
+.desk-monitor {
+  @apply absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.monitor-screen {
+  width: 16px; height: 11px;
+  background: #1e293b;
+  border-radius: 2px;
+  border: 1px solid #475569;
+
+  &.screen-on {
+    background: #172554;
+    border-color: #3b82f6;
+    box-shadow: 0 0 6px rgba(59, 130, 246, 0.4);
+    animation: screenFlicker 3s ease-in-out infinite;
+  }
+}
+
+.monitor-stand {
+  width: 4px; height: 3px;
+  background: #475569;
+  margin: 0 auto;
+}
+
+@keyframes screenFlicker {
+  0%, 100% { box-shadow: 0 0 6px rgba(59, 130, 246, 0.4); }
+  50% { box-shadow: 0 0 10px rgba(59, 130, 246, 0.6); }
+}
+
+.desk-chair {
+  @apply absolute;
+  right: -14px;
+  bottom: -16px;
+}
+
+.chair-back {
+  width: 10px; height: 13px;
+  background: #475569;
+  border-radius: 2px 2px 0 0;
+  .floor-container.is-night & { background: #334155; }
+}
+
+.chair-seat {
+  width: 12px; height: 2px;
+  background: #64748b;
+  margin-left: -1px;
+}
+
+.chair-leg {
+  width: 2px; height: 6px;
+  background: #334155;
+  margin: 0 auto;
+}
+
+/* ----- BOOKSHELF (back wall - center) ----- */
+.bookshelf {
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.shelf-frame {
+  @apply flex flex-col gap-0;
+  width: 36px;
+  background: #78350f;
+  padding: 2px;
+  border-radius: 1px;
+
+  .floor-container.is-night & { background: #451a03; }
+}
+
+.shelf-row {
+  @apply flex gap-0.5;
+  padding: 1px;
+  border-bottom: 2px solid #92400e;
+
+  .floor-container.is-night & { border-bottom-color: #5c2d0e; }
+
+  &:last-child { border-bottom: none; }
+}
+
+.book {
+  width: 5px;
+  height: 10px;
+  border-radius: 1px;
+  opacity: 0.85;
+
+  .bookshelf.in-use & {
+    animation: bookPull 2s ease-in-out infinite;
+  }
+}
+
+@keyframes bookPull {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+/* ----- TV / COUCH (center-left area) ----- */
+.tv-area {
+  bottom: 24px;
+  left: 75px;
+}
+
+.tv-set {
+  @apply absolute;
+  bottom: 14px;
+  left: 0;
+}
+
+.tv-screen {
+  width: 22px; height: 14px;
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 1px;
+
+  &.tv-on {
+    background: linear-gradient(135deg, #172554, #1e40af);
+    border-color: #60a5fa;
+    box-shadow: 0 0 8px rgba(96, 165, 250, 0.3);
+    animation: tvGlow 4s ease-in-out infinite;
+  }
+}
+
+@keyframes tvGlow {
+  0%, 100% { box-shadow: 0 0 8px rgba(96, 165, 250, 0.3); }
+  25% { box-shadow: 0 0 12px rgba(234, 179, 8, 0.3); }
+  50% { box-shadow: 0 0 8px rgba(239, 68, 68, 0.3); }
+  75% { box-shadow: 0 0 12px rgba(34, 197, 94, 0.3); }
+}
+
+.tv-stand-leg {
+  width: 8px; height: 3px;
+  background: #475569;
+  margin: 0 auto;
+}
+
+.couch {
+  @apply relative;
+  width: 30px;
+  margin-left: -4px;
+}
+
+.couch-back {
+  width: 30px; height: 8px;
+  background: #7c3aed;
+  border-radius: 2px 2px 0 0;
+  .floor-container.is-night & { background: #5b21b6; }
+}
+
+.couch-seat {
+  width: 30px; height: 5px;
+  background: #8b5cf6;
+  .floor-container.is-night & { background: #6d28d9; }
+}
+
+.couch-arm-l, .couch-arm-r {
+  @apply absolute;
+  width: 4px; height: 10px;
+  background: #7c3aed;
+  top: 0;
+  border-radius: 2px;
+  .floor-container.is-night & { background: #5b21b6; }
+}
+.couch-arm-l { left: -3px; }
+.couch-arm-r { right: -3px; }
+
+/* ----- KITCHEN (back-right) ----- */
+.kitchen {
+  bottom: 24px;
+  right: 75px;
+}
+
+.kitchen-counter {
+  @apply relative;
+  width: 30px; height: 12px;
+  background: #94a3b8;
+  border-radius: 1px;
+  .floor-container.is-night & { background: #475569; }
+}
+
+.stove-burner {
+  @apply absolute;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #334155;
+  top: 3px; left: 4px;
+  border: 1px solid #475569;
+
+  &.b2 { left: auto; right: 4px; }
+
+  .kitchen.in-use & {
+    background: #ef4444;
+    border-color: #f87171;
+    box-shadow: 0 0 4px rgba(239, 68, 68, 0.4);
+  }
+}
+
+.kitchen-pot {
+  @apply absolute;
+  width: 10px; height: 7px;
+  background: #6b7280;
+  border-radius: 1px;
+  bottom: 12px; left: 3px;
+  border: 1px solid #9ca3af;
+  .floor-container.is-night & { background: #475569; }
+
+  &.cooking-active::after {
+    content: '♨️';
+    @apply absolute;
+    font-size: 8px;
+    top: -10px;
+    left: 0;
+    animation: steamRise 1.5s ease-in-out infinite;
+  }
+}
+
+@keyframes steamRise {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-4px); }
+}
+
+.fridge {
+  @apply absolute;
+  width: 12px; height: 22px;
+  background: #e2e8f0;
+  border-radius: 1px;
+  right: 0; bottom: 0;
+  border: 1px solid #cbd5e1;
+
+  .floor-container.is-night & {
+    background: #334155;
+    border-color: #475569;
+  }
+
+  &::after {
+    content: '';
+    @apply absolute;
+    width: 2px; height: 5px;
+    background: #94a3b8;
+    border-radius: 1px;
+    left: 2px; top: 8px;
+  }
+}
+
+/* ----- EXERCISE AREA ----- */
+.exercise-mat {
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.mat {
+  width: 40px; height: 4px;
+  background: #22c55e;
+  border-radius: 2px;
+  opacity: 0.7;
+}
+
+.dumbbell {
+  @apply flex items-center gap-0;
+  position: absolute;
+  bottom: 5px;
+  right: -15px;
+}
+
+.weight-l, .weight-r {
+  width: 4px; height: 8px;
+  background: #475569;
+  border-radius: 1px;
+}
+.bar {
+  width: 10px; height: 2px;
+  background: #94a3b8;
+}
+
+/* ============================================================
+   EXTERIOR MODE (zoomed out — building facade)
+   ============================================================ */
+.floor-container.exterior-mode {
+  border-bottom: 2px solid #4a5568;
+  height: 52px;
+
+  &.is-night { border-bottom-color: #1e293b; }
+}
+
+.exterior-floor {
+  @apply relative w-full h-full flex items-center;
+  height: 52px;
+  transition: background 2.5s ease;
+}
+
+.facade-windows {
+  @apply flex items-center gap-3 justify-center w-full;
+  padding: 8px 24px;
+}
+
+.facade-window {
+  width: 22px;
+  height: 28px;
+  background: #94a3b8;
+  border-radius: 2px;
+  padding: 2px;
+  transition: box-shadow 0.5s ease;
+
+  .floor-container.is-night & {
+    background: #334155;
+  }
+
+  &.lit {
+    .facade-glass {
+      background: #fef3c7 !important;
+    }
+  }
+}
+
+.facade-glass {
+  @apply w-full h-full;
+  background: linear-gradient(180deg, #87ceeb 0%, #b8e4f9 100%);
+  border-radius: 1px;
+  transition: background 2.5s ease;
+
+  &.night-glass {
+    background: #0f172a;
+  }
+}
+
+.facade-floor-num {
+  @apply absolute left-2;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* ---- Plant decoration ---- */
+.room-plant {
+  bottom: 24px;
+  right: 10px;
+}
+
+.plant-pot {
+  width: 12px;
+  height: 8px;
+  background: #b45309;
+  border-radius: 0 0 2px 2px;
+  margin: 0 auto;
+}
+
+.plant-leaves {
+  @apply absolute;
+  width: 14px;
+  height: 10px;
+  border-radius: 50% 50% 0 0;
+  top: -8px;
+  left: -1px;
+}
+
+.plant-leaf-2 {
+  @apply absolute;
+  width: 8px;
+  height: 6px;
+  background: #16a34a;
+  border-radius: 50%;
+  top: -10px;
+  right: 0;
+}
+
+/* ---- Wall Poster ---- */
+.wall-poster {
+  @apply absolute;
+  top: 12px;
+  left: 65px;
+  width: 18px;
+  height: 22px;
+  border: 2px solid;
+  border-radius: 1px;
+  z-index: 3;
+
+  .floor-container.is-night & {
+    opacity: 0.6;
+  }
+}
+
+.poster-art {
+  @apply w-full h-full;
+}
+
+/* ============================================================
+   NPC CHARACTER
+   ============================================================ */
+.npc-character {
+  position: absolute;
+  z-index: 10;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  transition: all 0.5s ease;
+
+  &.state-resting {
+    left: 38px;
+    transform: none;
+    bottom: 30px;
+  }
+
+  &.state-working, &.state-playing {
+    right: 38px;
+    left: auto;
+    transform: none;
+  }
+
+  &.state-socializing {
+    left: 45%;
+    animation: socialBob 1.5s ease-in-out infinite;
+  }
+
+  &.state-moving {
+    animation: walkBounce 0.6s ease-in-out infinite;
+  }
+
+  &.state-eating, &.state-cooking {
+    right: 90px;
+    left: auto;
+    transform: none;
+  }
+
+  &.state-reading {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  &.state-exercising {
+    left: 50%;
+    transform: translateX(-50%);
+    animation: exerciseBounce 0.8s ease-in-out infinite;
+  }
+
+  &.state-watching-tv {
+    left: 90px;
+    transform: none;
+  }
+}
+
+@keyframes exerciseBounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-4px); }
+}
+
+.char-head {
+  width: 18px; height: 18px;
+  margin: 0 auto 1px;
+}
+
+.char-face {
+  width: 18px; height: 18px;
+  font-size: 14px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.char-body {
+  width: 14px; height: 16px;
+  margin: 0 auto;
+  border-radius: 3px 3px 2px 2px;
+}
+
+.char-arm {
+  @apply absolute;
+  width: 3px; height: 11px;
+  border-radius: 3px;
+  top: 20px;
+
+  &.arm-l { left: 0; transform: rotate(8deg); background: #94a3b8; }
+  &.arm-r { right: 0; transform: rotate(-8deg); background: #94a3b8; }
+
+  .state-working &, .state-playing & { &.arm-r { transform: rotate(-30deg); } }
+  .state-socializing & { &.arm-r { animation: wave 1s ease-in-out infinite; } }
+  .state-exercising & {
+    &.arm-l { animation: liftL 0.8s ease-in-out infinite; }
+    &.arm-r { animation: liftR 0.8s ease-in-out infinite; }
+  }
+  .state-cooking & { &.arm-r { animation: stir 1.2s ease-in-out infinite; } }
+}
+
+@keyframes liftL {
+  0%, 100% { transform: rotate(8deg); }
+  50% { transform: rotate(-60deg); }
+}
+
+@keyframes liftR {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(60deg); }
+}
+
+@keyframes stir {
+  0%, 100% { transform: rotate(-8deg); }
+  25% { transform: rotate(-30deg); }
+  75% { transform: rotate(10deg); }
+}
+
+.char-leg {
+  width: 5px; height: 10px;
+  background: #475569;
+  border-radius: 2px;
+
+  &.leg-l { display: inline-block; margin-right: 1px; margin-left: 3px; }
+  &.leg-r { display: inline-block; }
+
+  .state-moving & {
+    &.leg-l { animation: stepL 0.6s ease-in-out infinite; }
+    &.leg-r { animation: stepR 0.6s ease-in-out infinite; }
+  }
+
+  .state-resting & {
+    height: 3px; width: 7px; display: inline-block;
+  }
+
+  .state-watching-tv & {
+    height: 4px; width: 7px; display: inline-block;
+  }
+}
+
+.char-bubble {
+  @apply absolute rounded-full;
+  top: -10px; right: -12px;
+  width: 18px; height: 18px;
+  line-height: 18px;
+  text-align: center;
+  font-size: 9px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  animation: bubbleFloat 2s ease-in-out infinite;
+  z-index: 11;
+
+  .floor-container.is-night & { background: rgba(30, 27, 75, 0.9); }
+}
+
+/* Away indicator */
+.npc-away-indicator {
+  @apply absolute flex flex-col items-center gap-1;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  opacity: 0.35;
+}
+
+.away-ghost {
+  font-size: 20px;
+  animation: ghostFloat 3s ease-in-out infinite;
+  filter: grayscale(0.5);
+}
+
+.away-label {
+  @apply font-medium rounded-full px-2 py-0.5 whitespace-nowrap;
+  font-size: 7px;
+  background: rgba(0, 0, 0, 0.3);
+  color: #94a3b8;
+}
+
+/* Visitor Characters */
+.visitor-character {
+  position: absolute;
+  z-index: 9;
+  bottom: 26px;
+  animation: visitorEnter 0.5s ease-out;
+}
+
+.visitor-head {
+  border: 2px solid #2dd4bf;
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(45, 212, 191, 0.3);
+}
+
+.visitor-body {
+  width: 12px; height: 13px;
+  margin: 0 auto;
+  background: #2dd4bf;
+  border-radius: 3px 3px 2px 2px;
+  opacity: 0.7;
+}
+
+.visitor-name-tag {
+  @apply text-center whitespace-nowrap mt-0.5;
+  font-size: 6px;
+  font-weight: 600;
+  color: #2dd4bf;
+}
+
+/* ============================================================
+   INFO BAR (floor separator / label)
+   FIXED WIDTH — prevents building from resizing
+   ============================================================ */
+.room-info-bar {
+  @apply flex items-center justify-between gap-1 px-2 py-1;
+  background: rgba(0, 0, 0, 0.35);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  /* Prevent info bar from expanding the building width */
+  overflow: hidden;
+  width: 100%;
+}
+
+.info-name {
+  @apply flex items-center gap-1;
+  min-width: 0; /* allow flex shrinking */
+  overflow: hidden;
+  flex-shrink: 1;
+}
+
+.info-avatar { font-size: 11px; flex-shrink: 0; }
+
+.info-npc-name {
+  @apply text-xs font-semibold;
+  font-size: 10px;
+  color: #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 50px;
+}
+
+.info-state-dot {
+  @apply rounded-full;
+  width: 4px; height: 4px;
+  flex-shrink: 0;
+  animation: pulse-glow 2s ease-in-out infinite;
+
+  &.resting { background: #3b82f6; }
+  &.working { background: #22c55e; }
+  &.socializing { background: #a855f7; }
+  &.moving { background: #eab308; animation-duration: 0.6s; }
+  &.eating, &.cooking { background: #f97316; }
+  &.reading { background: #38bdf8; }
+  &.exercising { background: #22c55e; animation-duration: 0.8s; }
+  &.watching_tv { background: #8b5cf6; }
+  &.playing { background: #ec4899; }
+}
+
+.info-state-label {
+  font-size: 8px;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60px;
+}
+
+.info-stats {
+  @apply flex gap-1;
+  flex-shrink: 0;
+}
+
+.info-micro {
+  @apply flex items-center gap-0.5;
+}
+
+.micro-icon { font-size: 8px; }
+
+.micro-bar {
+  width: 22px; height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.micro-fill {
+  @apply h-full rounded-full;
+  transition: width 0.5s ease-out;
+
+  &.happiness { background: #2dd4bf; }
+  &.energy { background: #f59e0b; }
+  &.social { background: #a78bfa; }
+  &.hunger { background: #f97316; }
+}
+
+/* ---- Interaction Burst ---- */
+.interaction-burst {
+  @apply absolute pointer-events-none;
+  font-size: 1.8rem;
+  z-index: 50;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: burst 1.2s ease-out forwards;
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+@keyframes burst {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.3); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.5); }
+  100% { opacity: 0; transform: translate(-50%, -80%) scale(1); }
+}
+
+@keyframes pop {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes wave {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(-45deg); }
+}
+
+@keyframes socialBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes walkBounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  25% { transform: translateX(-45%) translateY(-2px); }
+  75% { transform: translateX(-55%) translateY(-2px); }
+}
+
+@keyframes stepL {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-12deg); }
+}
+
+@keyframes stepR {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(12deg); }
+}
+
+@keyframes bubbleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes ghostFloat {
+  0%, 100% { transform: translateY(0); opacity: 0.3; }
+  50% { transform: translateY(-4px); opacity: 0.5; }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+@keyframes visitorEnter {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}

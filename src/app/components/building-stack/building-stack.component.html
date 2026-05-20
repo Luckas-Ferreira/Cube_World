@@ -1,0 +1,83 @@
+<!-- Building Stack — One vertical building (cross-section view) -->
+<div class="building-wrapper" [class.is-active]="isActive" (click)="onBuildingClick()">
+
+  <!-- Building Name Label -->
+  <div class="building-label" [class.active-label]="isActive">
+    <span class="building-name">{{ building.name }}</span>
+    <span class="building-floors">{{ building.rooms.length }} andares</span>
+  </div>
+
+  <!-- Building Structure -->
+  <div class="building-structure">
+    <!-- Roof -->
+    <div class="building-roof">
+      <div class="roof-edge"></div>
+      <div class="roof-top">
+        <div class="roof-antenna"></div>
+        <div class="roof-tank"></div>
+      </div>
+    </div>
+
+    <!-- Building Body (exterior walls + rooms inside) -->
+    <div class="building-body" [class.night-body]="isNight">
+      <div class="wall-left"></div>
+      <div class="wall-right"></div>
+      <!-- Room Stack (column-reverse: first=bottom, last=top) -->
+      <div class="room-stack">
+        @for (room of building.rooms; track trackRoom($index, room)) {
+          <app-cube-room
+            [room]="room"
+            [isNight]="isNight"
+            [phase]="phase"
+            [isSelected]="selectedNpcId === room.npc.id"
+            [detailLevel]="detailLevel"
+            (cubeClicked)="onCubeClicked($event)">
+          </app-cube-room>
+        }
+      </div>
+    </div>
+
+    <!-- Foundation / Entrance -->
+    <div class="building-foundation" [class.night-foundation]="isNight">
+      <div class="foundation-base"></div>
+      <div class="entrance-area">
+        <div class="entrance-door">
+          <div class="door-handle"></div>
+        </div>
+        <div class="entrance-steps"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ground / Patio Area -->
+  <div class="building-ground" [class.night-ground]="isNight">
+    <!-- Sidewalk -->
+    <div class="ground-sidewalk"></div>
+
+    <!-- Grass Area with fence and bushes -->
+    <div class="ground-grass">
+      <!-- Fence -->
+      <div class="ground-fence">
+        <div class="fence-post"></div>
+        <div class="fence-rail"></div>
+        <div class="fence-post"></div>
+        <div class="fence-rail"></div>
+        <div class="fence-post"></div>
+        <div class="fence-rail"></div>
+        <div class="fence-post"></div>
+      </div>
+
+      <!-- Bushes -->
+      <div class="ground-bush" style="bottom: 2px; left: 8px;">
+        <div class="bush-base"></div>
+        <div class="bush-base-2"></div>
+      </div>
+      <div class="ground-bush" style="bottom: 2px; right: 12px;">
+        <div class="bush-base"></div>
+      </div>
+    </div>
+
+    <!-- Ground shadow -->
+    <div class="ground-shadow"></div>
+  </div>
+</div>

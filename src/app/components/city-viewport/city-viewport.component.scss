@@ -1,0 +1,283 @@
+@reference "tailwindcss";
+
+:host {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.city-viewport {
+  @apply relative w-full h-full;
+  overflow-x: auto;
+  overflow-y: auto;
+  cursor: grab;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.city-viewport::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.city-viewport::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.city-viewport::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+/* Zoomable content — centered in viewport */
+.city-content {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 100%;
+  min-height: 100%;
+  padding: 80px 60px 60px;
+  transition: transform 0.2s ease;
+}
+
+/* Buildings laid out horizontally — NO WRAP */
+.buildings-row {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 50px;
+  flex-shrink: 0;
+  padding: 0 40px 0;
+}
+
+/* ============================================================
+   ROAD / HIGHWAY
+   ============================================================ */
+.city-road {
+  width: 100%;
+  min-width: 100%;
+  flex-shrink: 0;
+  align-self: stretch;
+  margin-top: 0;
+}
+
+/* Sidewalks */
+.road-sidewalk {
+  height: 10px;
+  background: #d1d5db;
+  position: relative;
+
+  /* Tile pattern */
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 40px,
+      #bfc5cd 40px,
+      #bfc5cd 41px
+    );
+
+  .night-road & {
+    background-color: #475569;
+    background-image:
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 40px,
+        #334155 40px,
+        #334155 41px
+      );
+  }
+}
+
+.sidewalk-top {
+  border-bottom: 2px solid #9ca3af;
+
+  .night-road & {
+    border-bottom-color: #334155;
+  }
+}
+
+.sidewalk-bottom {
+  border-top: 2px solid #9ca3af;
+
+  .night-road & {
+    border-top-color: #334155;
+  }
+}
+
+/* Road surface */
+.road-surface {
+  @apply relative;
+  height: 48px;
+  background: #374151;
+  position: relative;
+
+  /* Asphalt texture */
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(255, 255, 255, 0.01) 2px,
+      rgba(255, 255, 255, 0.01) 4px
+    );
+
+  .night-road & {
+    background-color: #1e293b;
+  }
+}
+
+/* Center dashed line */
+.road-center-line {
+  @apply absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    #fbbf24 0px,
+    #fbbf24 20px,
+    transparent 20px,
+    transparent 36px
+  );
+
+  .night-road & {
+    background: repeating-linear-gradient(
+      90deg,
+      #92400e 0px,
+      #92400e 20px,
+      transparent 20px,
+      transparent 36px
+    );
+  }
+}
+
+/* Edge lane markings */
+.road-lane-marking {
+  @apply absolute;
+  left: 0;
+  right: 0;
+  top: 4px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.25);
+
+  &.bottom-lane {
+    top: auto;
+    bottom: 4px;
+  }
+
+  .night-road & {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* ============================================================
+   GROUND — Below road
+   ============================================================ */
+.city-ground-plane {
+  width: 100%;
+  min-width: 100%;
+  flex-shrink: 0;
+  align-self: stretch;
+}
+
+.ground-grass {
+  height: 80px;
+  background: linear-gradient(180deg, #4a7c59 0%, #3d6b4a 30%, #2d5a3a 70%, #1e4530 100%);
+  border-top: 2px solid #5a9c69;
+  position: relative;
+  transition: background 2.5s ease, border-color 2.5s ease;
+
+  /* Grass texture */
+  &::before {
+    content: '';
+    @apply absolute inset-0;
+    background:
+      repeating-linear-gradient(90deg, transparent, transparent 30px, rgba(255, 255, 255, 0.03) 30px, rgba(255, 255, 255, 0.03) 31px);
+  }
+
+  .night-ground & {
+    background: linear-gradient(180deg, #1a3a28 0%, #143020 30%, #0f2518 70%, #091a10 100%);
+    border-top-color: #2d5a3a;
+  }
+}
+
+/* Empty state */
+.empty-city {
+  @apply text-center py-20;
+}
+
+.empty-icon {
+  font-size: 4rem;
+  @apply mb-4;
+  opacity: 0.5;
+}
+
+.empty-title {
+  @apply text-lg font-semibold mb-2;
+  color: #94a3b8;
+}
+
+.empty-hint {
+  @apply text-sm;
+  color: #64748b;
+}
+
+/* Zoom Controls */
+.zoom-controls {
+  @apply fixed flex flex-col items-center gap-0;
+  bottom: 20px;
+  right: 20px;
+  z-index: 40;
+  background: rgba(10, 14, 26, 0.8);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.zoom-btn {
+  @apply flex items-center justify-center cursor-pointer border-0;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  color: #f1f5f9;
+  font-size: 1.1rem;
+  font-weight: 300;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  &:active {
+    background: rgba(255, 255, 255, 0.15);
+  }
+}
+
+.zoom-label {
+  @apply flex items-center justify-center cursor-pointer border-0;
+  width: 36px;
+  height: 28px;
+  background: transparent;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  color: #94a3b8;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  transition: all 0.15s ease;
+
+  &:hover {
+    color: #f1f5f9;
+    background: rgba(255, 255, 255, 0.05);
+  }
+}

@@ -1,0 +1,407 @@
+@reference "tailwindcss";
+
+:host {
+  display: block;
+  flex-shrink: 0;
+}
+
+.building-wrapper {
+  @apply flex flex-col items-center;
+  /* FIXED WIDTH — prevents width from changing due to content */
+  width: 280px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+
+  &.is-active {
+    .building-label.active-label {
+      border-color: #6366f1;
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.3);
+    }
+    .building-body {
+      box-shadow:
+        0 0 20px rgba(99, 102, 241, 0.15),
+        0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+  }
+}
+
+/* Building Name */
+.building-label {
+  @apply flex items-center gap-2 px-4 py-1.5 rounded-full mb-3;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: all 0.2s ease;
+}
+
+.building-name {
+  @apply text-sm font-bold;
+  color: #f1f5f9;
+}
+
+.building-floors {
+  font-family: 'JetBrains Mono', monospace;
+  @apply text-xs;
+  color: #94a3b8;
+}
+
+/* ============================================================
+   BUILDING STRUCTURE
+   ============================================================ */
+.building-structure {
+  width: 100%;
+}
+
+/* ---- Roof ---- */
+.building-roof {
+  @apply relative w-full;
+}
+
+.roof-edge {
+  @apply w-full;
+  height: 6px;
+  background: #5c6370;
+  border-radius: 2px 2px 0 0;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.roof-top {
+  @apply relative flex items-end justify-center gap-4;
+  height: 18px;
+  background: linear-gradient(180deg, #4a5568 0%, #5c6370 100%);
+
+  &::before {
+    content: '';
+    @apply absolute left-0 right-0;
+    top: -3px;
+    height: 3px;
+    background: #6b7280;
+    border-radius: 1px;
+  }
+}
+
+.roof-antenna {
+  @apply absolute;
+  width: 2px;
+  height: 20px;
+  background: #9ca3af;
+  top: -20px;
+  left: 30%;
+  border-radius: 1px;
+
+  &::after {
+    content: '';
+    @apply absolute;
+    width: 6px;
+    height: 6px;
+    background: #ef4444;
+    border-radius: 50%;
+    top: -4px;
+    left: -2px;
+    box-shadow: 0 0 6px rgba(239, 68, 68, 0.6);
+    animation: blink-light 2s ease-in-out infinite;
+  }
+}
+
+@keyframes blink-light {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.roof-tank {
+  @apply absolute;
+  width: 18px;
+  height: 12px;
+  background: #64748b;
+  border-radius: 2px;
+  top: -12px;
+  right: 20%;
+  border: 1px solid #475569;
+
+  &::after {
+    content: '';
+    @apply absolute;
+    width: 4px;
+    height: 4px;
+    background: #94a3b8;
+    border-radius: 50%;
+    top: 2px;
+    left: 3px;
+  }
+}
+
+/* ---- Building Body (exterior walls) ---- */
+.building-body {
+  @apply relative w-full;
+  background: #4a5568;
+  box-shadow:
+    -3px 0 0 #3d4554,
+    3px 0 0 #3d4554,
+    0 4px 16px rgba(0, 0, 0, 0.3);
+  transition: background 2.5s ease, box-shadow 0.3s ease;
+
+  &.night-body {
+    background: #1e293b;
+    box-shadow:
+      -3px 0 0 #162032,
+      3px 0 0 #162032,
+      0 4px 16px rgba(0, 0, 0, 0.5);
+  }
+}
+
+.wall-left,
+.wall-right {
+  @apply absolute top-0 bottom-0;
+  width: 8px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.wall-left {
+  left: 0;
+  background: linear-gradient(90deg, #5c6370 0%, #4a5568 60%, transparent 100%);
+  border-left: 2px solid #6b7280;
+
+  .night-body & {
+    background: linear-gradient(90deg, #334155 0%, #1e293b 60%, transparent 100%);
+    border-left-color: #475569;
+  }
+}
+
+.wall-right {
+  right: 0;
+  background: linear-gradient(270deg, #3d4554 0%, #4a5568 60%, transparent 100%);
+  border-right: 2px solid #374151;
+
+  .night-body & {
+    background: linear-gradient(270deg, #162032 0%, #1e293b 60%, transparent 100%);
+    border-right-color: #1e293b;
+  }
+}
+
+/* Room Stack — NO GAPS between floors */
+.room-stack {
+  @apply flex flex-col-reverse w-full;
+  padding: 0 3px;
+}
+
+/* ---- Foundation / Entrance ---- */
+.building-foundation {
+  @apply relative w-full;
+  background: linear-gradient(180deg, #4a5568 0%, #374151 50%, #2d3748 100%);
+  border-left: 2px solid #6b7280;
+  border-right: 2px solid #374151;
+  border-bottom: 3px solid #1f2937;
+  transition: background 2.5s ease, border-color 2.5s ease;
+
+  &.night-foundation {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 50%, #0a0f1a 100%);
+    border-left-color: #475569;
+    border-right-color: #1e293b;
+    border-bottom-color: #0a0f1a;
+  }
+}
+
+.foundation-base {
+  height: 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    #6b7280 0px,
+    #6b7280 12px,
+    #5c6370 12px,
+    #5c6370 14px
+  );
+
+  .night-foundation & {
+    background: repeating-linear-gradient(
+      90deg,
+      #334155 0px,
+      #334155 12px,
+      #1e293b 12px,
+      #1e293b 14px
+    );
+  }
+}
+
+.entrance-area {
+  @apply flex flex-col items-center;
+  padding: 4px 0 8px;
+}
+
+.entrance-door {
+  @apply relative mx-auto;
+  width: 28px;
+  height: 36px;
+  background: linear-gradient(180deg, #92400e 0%, #78350f 100%);
+  border-radius: 3px 3px 0 0;
+  border: 2px solid #a16207;
+  border-bottom: none;
+
+  .night-foundation & {
+    background: linear-gradient(180deg, #5c2d0e 0%, #451a03 100%);
+    border-color: #78350f;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.1);
+  }
+}
+
+.door-handle {
+  @apply absolute;
+  width: 4px;
+  height: 4px;
+  background: #fbbf24;
+  border-radius: 50%;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  box-shadow: 0 0 3px rgba(251, 191, 36, 0.5);
+}
+
+.entrance-steps {
+  @apply mx-auto;
+  width: 44px;
+  height: 4px;
+  background: #6b7280;
+  border-radius: 0 0 2px 2px;
+
+  .night-foundation & {
+    background: #475569;
+  }
+}
+
+/* ============================================================
+   GROUND / PATIO — Real sidewalk + grass area
+   ============================================================ */
+.building-ground {
+  @apply w-full;
+  width: 100%;
+}
+
+/* Sidewalk */
+.ground-sidewalk {
+  @apply w-full;
+  height: 10px;
+  background: #d1d5db;
+  border-top: 1px solid #9ca3af;
+
+  /* Sidewalk tile lines */
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 28px,
+    #b0b5bc 28px,
+    #b0b5bc 29px
+  );
+
+  .night-ground & {
+    background-color: #475569;
+    border-top-color: #64748b;
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 28px,
+      #334155 28px,
+      #334155 29px
+    );
+  }
+}
+
+/* Grass Area */
+.ground-grass {
+  @apply relative w-full overflow-hidden;
+  height: 40px;
+  background: linear-gradient(180deg, #4ade80 0%, #22c55e 30%, #16a34a 70%, #15803d 100%);
+  border-bottom-left-radius: 4px;
+  border-bottom-right-radius: 4px;
+
+  .night-ground & {
+    background: linear-gradient(180deg, #166534 0%, #14532d 30%, #0f3d20 70%, #052e16 100%);
+  }
+
+  /* Grass texture */
+  &::after {
+    content: '';
+    @apply absolute inset-0;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 8px,
+        rgba(255,255,255,0.06) 8px,
+        rgba(255,255,255,0.06) 9px
+      );
+    pointer-events: none;
+  }
+}
+
+/* Fence posts */
+.ground-fence {
+  @apply flex justify-between items-end px-3;
+  height: 14px;
+}
+
+.fence-post {
+  width: 3px;
+  height: 12px;
+  background: #92400e;
+  border-radius: 1px 1px 0 0;
+
+  .night-ground & {
+    background: #451a03;
+  }
+}
+
+.fence-rail {
+  @apply flex-1;
+  height: 2px;
+  background: #a16207;
+  margin: 0 1px;
+  align-self: flex-start;
+  margin-top: 2px;
+
+  .night-ground & {
+    background: #78350f;
+  }
+}
+
+/* Tree / Bush */
+.ground-bush {
+  @apply absolute;
+}
+
+.bush-base {
+  width: 16px;
+  height: 12px;
+  background: radial-gradient(ellipse, #22c55e, #15803d);
+  border-radius: 50% 50% 40% 40%;
+
+  .night-ground & {
+    background: radial-gradient(ellipse, #166534, #052e16);
+  }
+}
+
+.bush-base-2 {
+  width: 12px;
+  height: 10px;
+  background: radial-gradient(ellipse, #4ade80, #22c55e);
+  border-radius: 50%;
+  margin-top: -6px;
+  margin-left: 3px;
+
+  .night-ground & {
+    background: radial-gradient(ellipse, #166534, #14532d);
+  }
+}
+
+/* Ground shadow */
+.ground-shadow {
+  @apply mx-auto;
+  width: 95%;
+  height: 8px;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.35) 0%, transparent 70%);
+  border-radius: 50%;
+  margin-top: -4px;
+}
